@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="헬스 트래커">
+<meta name="mobile-web-app-capable" content="yes">
+<title>헬스 트래커</title>
+<style>
+  :root {
+    --bg: #0b0c0f;
+    --surface: #16171c;
+    --surface-2: #1e2027;
+    --border: rgba(255,255,255,0.08);
+    --text: #f2f3f5;
+    --text-dim: #8b8f99;
+    --accent: #ff5f3a;
+    --accent-dim: rgba(255,95,58,0.14);
+    --good: #3ddc84;
+    --good-dim: rgba(61,220,132,0.14);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(circle at 50% 0%, #17181d 0%, #0b0c0f 60%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100%;
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: calc(20px + env(safe-area-inset-top)) 18px 40px;
+  }
+
+  header.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  header.top h1 { font-size: 19px; margin: 0; letter-spacing: -0.01em; }
+  header.top .session {
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  header.top .session b { color: var(--text); font-size: 14px; }
+  .dot-live { width: 6px; height: 6px; border-radius: 50%; background: var(--good); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab-btn {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+
+  .goal-row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+  .progress-bar { height: 10px; border-radius: 6px; background: var(--surface-2); overflow: hidden; margin-top: 10px; }
+  .progress-bar .fill { height: 100%; background: var(--accent); transition: width 0.2s ease; }
+  .progress-bar .fill.over { background: var(--good); }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-dim); margin-top: 8px; }
+  .progress-label b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .food-form { display: flex; flex-direction: column; gap: 10px; }
+  .food-form .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+  .food-form input[type="text"] {
+    flex: 1;
+    min-width: 160px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    color: var(--text);
+    font-size: 14px;
+  }
+  .food-form input[type="text"]:focus { outline: none; border-color: var(--accent); }
+  .food-hint { font-size: 12px; color: var(--text-dim); }
+
+  .crumbs { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 14px; color: var(--text-dim); }
+  .crumbs button.back {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer;
+  }
+  .crumbs button.back:active { transform: translateY(1px); }
+  .crumbs .path b { color: var(--text); }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 480px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 16px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+  .tile:hover { border-color: rgba(255,95,58,0.4); background: var(--surface-2); }
+  .tile:active { transform: scale(0.98); }
+  .tile .emoji { font-size: 26px; display: block; margin-bottom: 10px; }
+  .tile .name { font-size: 16px; font-weight: 600; }
+  .tile .sub { font-size: 12.5px; color: var(--text-dim); margin-top: 4px; }
+
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .row-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .row-card:hover { background: var(--surface-2); }
+  .row-card .name { font-size: 15px; font-weight: 600; }
+  .row-card .cue { font-size: 12.5px; color: var(--text-dim); margin-top: 3px; }
+  .row-card .chev { color: var(--text-dim); font-size: 18px; }
+
+  .detail-head { margin-bottom: 16px; }
+  .detail-head h2 { margin: 0 0 4px; font-size: 20px; }
+  .detail-head .cue { font-size: 13.5px; color: var(--text-dim); }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .panel h3 {
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    margin: 0 0 12px;
+    font-weight: 700;
+  }
+
+  .set-form { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11.5px; color: var(--text-dim); }
+  .field input {
+    width: 90px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    color: var(--text);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:focus { outline: none; border-color: var(--accent); }
+  button.primary {
+    background: var(--accent);
+    color: #1a0d08;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button.primary:active { transform: translateY(1px); }
+  button.ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  table.log { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.log th {
+    text-align: left; font-size: 11.5px; text-transform: uppercase; color: var(--text-dim);
+    padding: 4px 6px; border-bottom: 1px solid var(--border); font-weight: 600;
+  }
+  table.log td { padding: 7px 6px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  table.log tr:last-child td { border-bottom: none; }
+  table.log td.del { text-align: right; }
+  table.log td.del span { cursor: pointer; color: var(--text-dim); font-size: 13px; }
+  table.log td.del span:hover { color: var(--accent); }
+
+  .empty { color: var(--text-dim); font-size: 13.5px; padding: 6px 2px; }
+
+  .history-item { display: flex; justify-content: space-between; font-size: 13.5px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .history-item:last-child { border-bottom: none; }
+  .history-item .d { color: var(--text-dim); }
+
+  /* floating rest timer */
+  .timer-widget {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    justify-content: center;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .timer-card {
+    pointer-events: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 680px;
+    width: calc(100% - 8px);
+  }
+  .timer-card .time {
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    min-width: 74px;
+    color: var(--accent);
+  }
+  .timer-card.done .time { color: var(--good); }
+  .timer-card .presets { display: flex; gap: 6px; }
+  .timer-card .presets button {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 7px;
+    padding: 6px 9px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .timer-card .presets button.active { color: var(--accent); border-color: var(--accent); }
+  .timer-card .controls { display: flex; gap: 6px; margin-left: auto; }
+  .timer-card .controls button {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .timer-card .controls button.start { background: var(--accent); color: #1a0d08; border: none; font-weight: 700; }
+
+  @media (max-width: 560px) {
+    .timer-card { flex-wrap: wrap; }
+    .timer-card .controls { margin-left: 0; width: 100%; justify-content: flex-end; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <h1>🏋️ 헬스 트래커</h1>
+      <div class="session"><span class="dot-live"></span>세션 <b id="sessionTime">00:00</b></div>
+    </header>
+
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-mode="workout">운동</button>
+      <button class="tab-btn" data-mode="nutrition">영양</button>
+    </div>
+
+    <div class="crumbs" id="crumbs"></div>
+
+    <main id="view"></main>
+  </div>
+
+  <div class="timer-widget" id="timerWidget" style="display:none">
+    <div class="timer-card" id="timerCard">
+      <div class="time" id="timerTime">01:30</div>
+      <div class="presets">
+        <button data-sec="60">60</button>
+        <button data-sec="90" class="active">90</button>
+        <button data-sec="120">120</button>
+        <button data-sec="180">180</button>
+      </div>
+      <div class="controls">
+        <button id="timerReset">리셋</button>
+        <button id="timerToggle" class="start">시작</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ---------- 운동 데이터베이스 ---------- */
+const DB = {
+  chest: {
+    name: "가슴", emoji: "💪",
+    subparts: {
+      upper: { name: "상부가슴", exercises: [
+        { name: "인클라인 바벨 벤치프레스", cue: "각도 30도 내외 유지, 어깨보다 팔꿈치 낮게" },
+        { name: "인클라인 덤벨프레스", cue: "가동범위 크게, 아래에서 스트레치 느끼기" },
+        { name: "로우-투-하이 케이블 크로스오버", cue: "케이블 낮은 위치에서 대각선으로 끌어올리기" },
+      ]},
+      mid: { name: "중부가슴", exercises: [
+        { name: "플랫 벤치프레스", cue: "견갑 모으고 가슴 내밀기, 봉은 명치 라인으로" },
+        { name: "플랫 덤벨프레스", cue: "손목 정렬 유지, 내릴 때 천천히" },
+        { name: "딥스(체스트 버전)", cue: "상체 앞으로 숙여서 가슴 자극" },
+        { name: "푸시업", cue: "코어 유지, 팔꿈치 45도" },
+      ]},
+      lower: { name: "하부가슴", exercises: [
+        { name: "디클라인 벤치프레스", cue: "하부 가슴 라인으로 봉 내리기" },
+        { name: "하이-투-로우 케이블 크로스오버", cue: "위에서 아래 대각선으로 모으기" },
+      ]},
+    }
+  },
+  back: {
+    name: "등", emoji: "🔙",
+    subparts: {
+      lat: { name: "광배근(전면)", exercises: [
+        { name: "랫풀다운", cue: "팔꿈치로 당긴다는 느낌, 어깨 으쓱 금지" },
+        { name: "언더핸드 풀업", cue: "이두 개입 적게, 광배 수축 집중" },
+        { name: "스트레이트암 풀다운", cue: "팔 편 채로 몸 옆까지 당기기" },
+      ]},
+      mid: { name: "등 중앙(승모/능형근)", exercises: [
+        { name: "벤트오버 바벨로우", cue: "허리 중립, 배꼽 쪽으로 당기기" },
+        { name: "시티드 케이블로우", cue: "견갑 모으며 마무리 동작에서 잠깐 정지" },
+        { name: "티바로우", cue: "가슴 받침 활용, 등 하부 부담 줄이기" },
+      ]},
+      lower: { name: "하부등", exercises: [
+        { name: "데드리프트", cue: "바 몸에 붙여서, 허리 말리지 않기" },
+        { name: "굿모닝", cue: "가벼운 무게로 힌지 동작 연습" },
+        { name: "백 익스텐션", cue: "과신전 주의, 등 하부 수축만" },
+      ]},
+    }
+  },
+  shoulder: {
+    name: "어깨", emoji: "🎯",
+    subparts: {
+      front: { name: "전면삼각근", exercises: [
+        { name: "밀리터리 프레스", cue: "코어 조이고 봉은 수직으로" },
+        { name: "덤벨 숄더프레스", cue: "손목 꺾임 없이 정수리 위로" },
+        { name: "프론트 레이즈", cue: "반동 없이 어깨높이까지만" },
+      ]},
+      side: { name: "측면삼각근", exercises: [
+        { name: "사이드 레터럴 레이즈", cue: "팔꿈치 살짝 굽히고 옆으로 들기" },
+        { name: "케이블 레터럴 레이즈", cue: "몸 반대편에서 당겨오면 텐션 유지 쉬움" },
+        { name: "업라이트로우", cue: "팔꿈치가 손목보다 높게" },
+      ]},
+      rear: { name: "후면삼각근", exercises: [
+        { name: "리버스 펙덱 플라이", cue: "가슴 기대고 뒤로 벌리기" },
+        { name: "벤트오버 레터럴 레이즈", cue: "상체 숙이고 옆으로 들어올리기" },
+        { name: "페이스풀", cue: "얼굴 쪽으로 당기며 팔꿈치 높게" },
+      ]},
+    }
+  },
+  arm: {
+    name: "팔", emoji: "💪",
+    subparts: {
+      bicepsLong: { name: "이두 장두(바깥쪽·피크)", exercises: [
+        { name: "인클라인 덤벨컬", cue: "벤치에 기대 팔을 뒤로, 장두 스트레치 극대화" },
+        { name: "클로즈그립 바벨컬", cue: "좁은 그립으로 바깥쪽 장두 강조" },
+        { name: "컨센트레이션컬", cue: "팔꿈치 무릎에 고정, 끝까지 짜듯 수축" },
+      ]},
+      bicepsShort: { name: "이두 단두(안쪽·너비)", exercises: [
+        { name: "와이드그립 바벨컬", cue: "넓은 그립으로 안쪽 단두 강조" },
+        { name: "프리처컬", cue: "패드에 팔 고정해서 반동 차단, 단두 집중" },
+        { name: "스파이더컬", cue: "상체 숙여 팔이 앞으로 나오게, 단두 자극" },
+      ]},
+      brachialis: { name: "브라키알리스(아래쪽 두께)", exercises: [
+        { name: "해머컬", cue: "손바닥 마주보게, 이두 아래쪽 두께 자극" },
+        { name: "리버스 바벨컬", cue: "손등이 위로, 브라키알리스와 전완 동시 자극" },
+        { name: "크로스바디 해머컬", cue: "몸 앞을 가로질러 반대쪽 어깨 쪽으로 당기기" },
+      ]},
+      tricepsLong: { name: "삼두 장두(안쪽·어깨쪽)", exercises: [
+        { name: "오버헤드 덤벨 익스텐션", cue: "머리 위에서 팔꿈치 고정, 장두 스트레치 극대화" },
+        { name: "라잉 트라이셉스 익스텐션", cue: "팔꿈치 고정, 이마 뒤쪽으로 내리기" },
+        { name: "케이블 오버헤드 익스텐션", cue: "케이블 머리 위로 당겨 팔꿈치 고정하고 펴기" },
+      ]},
+      tricepsLateral: { name: "삼두 외측두(바깥쪽)", exercises: [
+        { name: "케이블 푸시다운", cue: "팔꿈치 옆구리에 붙이고 아래로" },
+        { name: "원암 케이블 푸시다운", cue: "한팔씩 집중, 끝에서 짜듯 수축" },
+        { name: "킥백", cue: "팔꿈치 고정하고 뒤로 펴기, 외측두 마무리 자극" },
+      ]},
+      tricepsMedial: { name: "삼두 내측두(몸 안쪽)", exercises: [
+        { name: "클로즈그립 벤치프레스", cue: "좁은 그립, 팔꿈치 몸통에 붙여서" },
+        { name: "로프 푸시다운", cue: "끝에서 양옆으로 벌리며 짜기" },
+        { name: "딥스", cue: "상체 세울수록 삼두 개입 증가" },
+      ]},
+      forearm: { name: "전완", exercises: [
+        { name: "리스트컬", cue: "손목만 움직이기, 작은 가동범위" },
+        { name: "리버스 리스트컬", cue: "손등 방향으로 들어올리기" },
+      ]},
+    }
+  },
+  leg: {
+    name: "하체", emoji: "🦵",
+    subparts: {
+      quad: { name: "대퇴사두", exercises: [
+        { name: "스쿼트", cue: "무릎 발끝 방향, 가슴 세우기" },
+        { name: "레그프레스", cue: "허리 뜨지 않는 범위까지만" },
+        { name: "레그익스텐션", cue: "무릎 완전히 펴지 말고 살짝 남기기" },
+        { name: "런지", cue: "앞무릎 발끝 넘지 않게" },
+      ]},
+      ham: { name: "햄스트링", exercises: [
+        { name: "루마니안 데드리프트", cue: "무릎 살짝 고정, 엉덩이 뒤로 빼기" },
+        { name: "레그컬", cue: "발목 당기며 완전 수축" },
+        { name: "굿모닝", cue: "가벼운 중량으로 힌지 패턴" },
+      ]},
+      glute: { name: "둔근", exercises: [
+        { name: "힙쓰러스트", cue: "정점에서 엉덩이 짜듯 수축" },
+        { name: "케이블 킥백", cue: "허리 반동 없이 다리만 뒤로" },
+        { name: "불가리안 스플릿 스쿼트", cue: "뒷발은 지지만, 앞다리로 밀기" },
+      ]},
+      calfGastro: { name: "비복근(선 자세·종아리 볼륨)", exercises: [
+        { name: "스탠딩 카프레이즈", cue: "무릎 펴고 끝까지 올렸다 완전히 늘리기" },
+        { name: "레그프레스 카프레이즈", cue: "발끝으로 밀며 무릎 편 상태 유지" },
+        { name: "원레그 카프레이즈", cue: "한 발로 균형 잡고 가동범위 최대로" },
+      ]},
+      calfSoleus: { name: "가자미근(앉은 자세·아래쪽)", exercises: [
+        { name: "시티드 카프레이즈", cue: "무릎 굽힌 상태에서 가자미근 집중" },
+        { name: "벤트니 카프레이즈", cue: "무릎 굽혀 스미스머신 등에서 수행" },
+      ]},
+    }
+  },
+  core: {
+    name: "복근", emoji: "🔥",
+    subparts: {
+      upper: { name: "상복부", exercises: [
+        { name: "크런치", cue: "허리 바닥에 붙이고 갈비뼈 말기" },
+        { name: "케이블 크런치", cue: "엉덩이 고정, 상체만 말기" },
+      ]},
+      lower: { name: "하복부", exercises: [
+        { name: "레그레이즈", cue: "다리 내릴 때 허리 뜨지 않게" },
+        { name: "리버스 크런치", cue: "골반을 말아 올린다는 느낌" },
+        { name: "마운틴 클라이머", cue: "코어 긴장 유지하며 빠르게" },
+      ]},
+      oblique: { name: "옆구리(외복사근)", exercises: [
+        { name: "사이드 플랭크", cue: "몸이 일직선, 골반 처지지 않게" },
+        { name: "러시안 트위스트", cue: "허리 아닌 상체 전체로 회전" },
+        { name: "우드촙", cue: "대각선으로 자르듯 회전 동작" },
+      ]},
+    }
+  },
+};
+
+/* ---------- 음식 단백질 DB (오프라인, 대략치) ---------- */
+/* 실시간 인터넷 검색 대신 자주 먹는 음식을 미리 등록. 값은 일반적인 1인분 기준 추정치이며 실제 제품과 다를 수 있음 */
+const FOOD_DB = [
+  // 편의점
+  { name: "닭가슴살 소시지(1개)", category: "편의점", protein: 10, kcal: 90 },
+  { name: "편의점 단백질바(1개)", category: "편의점", protein: 15, kcal: 180 },
+  { name: "삼각김밥(참치마요)", category: "편의점", protein: 5, kcal: 170 },
+  { name: "훈제란(1개)", category: "편의점", protein: 6, kcal: 70 },
+  { name: "그릭요거트(편의점, 1개)", category: "편의점", protein: 10, kcal: 130 },
+  { name: "두유(1팩 190ml)", category: "편의점", protein: 7, kcal: 110 },
+  { name: "편의점 제육 컵밥", category: "편의점", protein: 15, kcal: 500 },
+  // 프랜차이즈
+  { name: "서브웨이 6인치 참치", category: "프랜차이즈", protein: 18, kcal: 480 },
+  { name: "서브웨이 6인치 로티세리 치킨", category: "프랜차이즈", protein: 25, kcal: 380 },
+  { name: "맘스터치 싸이버거", category: "프랜차이즈", protein: 20, kcal: 520 },
+  { name: "맥도날드 빅맥", category: "프랜차이즈", protein: 25, kcal: 550 },
+  { name: "맥도날드 맥치킨", category: "프랜차이즈", protein: 15, kcal: 430 },
+  { name: "버거킹 와퍼", category: "프랜차이즈", protein: 28, kcal: 670 },
+  { name: "KFC 오리지널 치킨(1조각)", category: "프랜차이즈", protein: 20, kcal: 250 },
+  { name: "BBQ 황금올리브 치킨(1조각)", category: "프랜차이즈", protein: 18, kcal: 220 },
+  { name: "스타벅스 그릭요거트 파르페", category: "프랜차이즈", protein: 12, kcal: 300 },
+  { name: "스타벅스 에그포켓", category: "프랜차이즈", protein: 13, kcal: 260 },
+  { name: "김밥천국 참치김밥(1줄)", category: "프랜차이즈", protein: 12, kcal: 480 },
+  { name: "김밥천국 제육덮밥", category: "프랜차이즈", protein: 25, kcal: 650 },
+  { name: "본죽 야채죽", category: "프랜차이즈", protein: 8, kcal: 300 },
+  // 일반식/재료
+  { name: "닭가슴살(100g, 조리)", category: "일반식", protein: 23, kcal: 110 },
+  { name: "계란(1개, 완숙)", category: "일반식", protein: 6, kcal: 78 },
+  { name: "두부(150g)", category: "일반식", protein: 12, kcal: 115 },
+  { name: "그릭요거트(100g)", category: "일반식", protein: 10, kcal: 60 },
+  { name: "우유(200ml)", category: "일반식", protein: 7, kcal: 130 },
+  { name: "흰밥(1공기, 210g)", category: "일반식", protein: 5, kcal: 310 },
+  { name: "고구마(200g)", category: "일반식", protein: 3, kcal: 180 },
+  { name: "소고기 등심(100g)", category: "일반식", protein: 26, kcal: 250 },
+  { name: "돼지고기 안심(100g)", category: "일반식", protein: 22, kcal: 143 },
+  { name: "연어(100g)", category: "일반식", protein: 20, kcal: 208 },
+  { name: "참치캔(1캔, 100g)", category: "일반식", protein: 25, kcal: 130 },
+  { name: "프로틴쉐이크(1스쿱)", category: "일반식", protein: 24, kcal: 120 },
+  { name: "견과류 한 줌(30g)", category: "일반식", protein: 6, kcal: 170 },
+];
+
+/* ---------- 상태 ---------- */
+let mode = "workout"; // "workout" | "nutrition"
+let path = []; // ["chest", "upper"] 처럼 쌓임
+const LOG_KEY = "gymTrackerLog";
+const PROTEIN_GOAL_KEY = "gymTrackerProteinGoal";
+const NUTRITION_LOG_KEY = "gymTrackerNutritionLog";
+
+function loadLog() {
+  try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; }
+  catch { return []; }
+}
+function saveLog(log) { localStorage.setItem(LOG_KEY, JSON.stringify(log)); }
+
+function loadProteinGoal() {
+  const v = parseFloat(localStorage.getItem(PROTEIN_GOAL_KEY));
+  return isNaN(v) ? null : v;
+}
+function saveProteinGoal(g) { localStorage.setItem(PROTEIN_GOAL_KEY, String(g)); }
+
+function loadNutritionLog() {
+  try { return JSON.parse(localStorage.getItem(NUTRITION_LOG_KEY)) || []; }
+  catch { return []; }
+}
+function saveNutritionLog(log) { localStorage.setItem(NUTRITION_LOG_KEY, JSON.stringify(log)); }
+
+/* ---------- 렌더링 ---------- */
+const viewEl = document.getElementById("view");
+const crumbsEl = document.getElementById("crumbs");
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    mode = btn.dataset.mode;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+    if (mode === "workout") path = [];
+    render();
+  };
+});
+
+function renderCrumbs() {
+  if (mode !== "workout" || path.length === 0) { crumbsEl.innerHTML = ""; return; }
+  const group = DB[path[0]];
+  const sub = path[1] ? group.subparts[path[1]] : null;
+  const exIdx = path[2];
+  let label = group.name;
+  if (sub) label += " › " + sub.name;
+  if (exIdx !== undefined) label += " › " + sub.exercises[exIdx].name;
+  crumbsEl.innerHTML = `<button class="back">← 뒤로</button><span class="path">${label}</span>`;
+  crumbsEl.querySelector(".back").onclick = () => { path.pop(); render(); };
+}
+
+function render() {
+  renderCrumbs();
+  if (mode === "nutrition") return renderNutrition();
+  if (path.length === 0) return renderGroups();
+  if (path.length === 1) return renderSubparts();
+  if (path.length === 2) return renderExercises();
+  if (path.length === 3) return renderDetail();
+}
+
+function renderGroups() {
+  const html = Object.entries(DB).map(([key, g]) => {
+    const subCount = Object.keys(g.subparts).length;
+    return `<button class="tile" data-key="${key}">
+      <span class="emoji">${g.emoji}</span>
+      <span class="name">${g.name}</span>
+      <span class="sub">세부부위 ${subCount}개</span>
+    </button>`;
+  }).join("");
+  viewEl.innerHTML = `<div class="grid">${html}</div>`;
+  viewEl.querySelectorAll(".tile").forEach(el => {
+    el.onclick = () => { path = [el.dataset.key]; render(); };
+  });
+}
+
+function renderSubparts() {
+  const group = DB[path[0]];
+  const html = Object.entries(group.subparts).map(([key, s]) => {
+    return `<button class="tile" data-key="${key}">
+      <span class="emoji">${group.emoji}</span>
+      <span class="name">${s.name}</span>
+      <span class="sub">운동 ${s.exercises.length}개</span>
+    </button>`;
+  }).join("");
+  viewEl.innerHTML = `<div class="grid">${html}</div>`;
+  viewEl.querySelectorAll(".tile").forEach(el => {
+    el.onclick = () => { path = [path[0], el.dataset.key]; render(); };
+  });
+}
+
+function renderExercises() {
+  const sub = DB[path[0]].subparts[path[1]];
+  const html = sub.exercises.map((ex, i) => {
+    return `<div class="row-card" data-idx="${i}">
+      <div>
+        <div class="name">${ex.name}</div>
+        <div class="cue">${ex.cue}</div>
+      </div>
+      <div class="chev">›</div>
+    </div>`;
+  }).join("");
+  viewEl.innerHTML = `<div class="list">${html}</div>`;
+  viewEl.querySelectorAll(".row-card").forEach(el => {
+    el.onclick = () => { path = [path[0], path[1], Number(el.dataset.idx)]; render(); };
+  });
+}
+
+function renderDetail() {
+  const group = DB[path[0]];
+  const sub = group.subparts[path[1]];
+  const ex = sub.exercises[path[2]];
+  const log = loadLog();
+  const today = new Date().toISOString().slice(0, 10);
+  const todaySets = log.filter(r => r.exercise === ex.name && r.date === today);
+  const pastEntries = groupPastByDate(log.filter(r => r.exercise === ex.name && r.date !== today));
+
+  viewEl.innerHTML = `
+    <div class="detail-head">
+      <h2>${ex.name}</h2>
+      <div class="cue">${ex.cue}</div>
+    </div>
+
+    <div class="panel">
+      <h3>오늘 세트 기록</h3>
+      <div class="set-form">
+        <div class="field"><label>무게(kg)</label><input type="number" id="wInput" min="0" step="0.5" inputmode="decimal"></div>
+        <div class="field"><label>횟수</label><input type="number" id="rInput" min="0" step="1" inputmode="numeric"></div>
+        <button class="primary" id="addSetBtn">세트 추가</button>
+      </div>
+      <div style="margin-top:14px">
+        ${todaySets.length === 0 ? '<div class="empty">아직 기록된 세트가 없음</div>' : renderTodayTable(todaySets)}
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>지난 기록</h3>
+      ${pastEntries.length === 0 ? '<div class="empty">이전 기록 없음 — 오늘이 첫 기록</div>' : pastEntries.map(e => `
+        <div class="history-item">
+          <span class="d">${e.date}</span>
+          <span>${e.sets.map(s => `${s.weight}kg×${s.reps}`).join(" · ")}</span>
+        </div>
+      `).join("")}
+    </div>
+  `;
+
+  document.getElementById("addSetBtn").onclick = () => {
+    const w = parseFloat(document.getElementById("wInput").value);
+    const r = parseInt(document.getElementById("rInput").value, 10);
+    if (isNaN(w) || isNaN(r) || w < 0 || r <= 0) {
+      document.getElementById("rInput").focus();
+      return;
+    }
+    const log2 = loadLog();
+    log2.push({
+      id: Date.now() + Math.random().toString(36).slice(2, 7),
+      date: today,
+      group: group.name,
+      subpart: sub.name,
+      exercise: ex.name,
+      weight: w,
+      reps: r,
+    });
+    saveLog(log2);
+    document.getElementById("wInput").value = "";
+    document.getElementById("rInput").value = "";
+    renderDetail();
+    startSessionIfNeeded();
+    showTimer();
+    restartTimer();
+  };
+}
+
+function renderTodayTable(sets) {
+  const rows = sets.map((s, i) => `
+    <tr>
+      <td>${i + 1}세트</td>
+      <td>${s.weight}kg</td>
+      <td>${s.reps}회</td>
+      <td class="del"><span data-id="${s.id}">삭제</span></td>
+    </tr>
+  `).join("");
+  return `<table class="log"><tr><th>세트</th><th>무게</th><th>횟수</th><th></th></tr>${rows}</table>`;
+}
+
+// 이벤트 위임: 오늘 세트 / 오늘 음식 삭제
+viewEl.addEventListener("click", (e) => {
+  const del = e.target.closest("td.del span");
+  if (!del) return;
+  const id = del.dataset.id;
+  if (del.dataset.type === "nutrition") {
+    saveNutritionLog(loadNutritionLog().filter(r => r.id !== id));
+    renderNutrition();
+  } else {
+    saveLog(loadLog().filter(r => r.id !== id));
+    renderDetail();
+  }
+});
+
+function groupPastByDate(rows) {
+  const map = {};
+  rows.forEach(r => {
+    if (!map[r.date]) map[r.date] = [];
+    map[r.date].push(r);
+  });
+  return Object.keys(map).sort((a, b) => b.localeCompare(a)).slice(0, 3).map(date => ({
+    date, sets: map[date]
+  }));
+}
+
+/* ---------- 영양(단백질) 트래커 ---------- */
+function renderNutrition() {
+  const goal = loadProteinGoal();
+  const log = loadNutritionLog();
+  const today = new Date().toISOString().slice(0, 10);
+  const todayEntries = log.filter(r => r.date === today);
+  const todayTotal = todayEntries.reduce((sum, r) => sum + r.protein, 0);
+  const pastEntries = groupNutritionByDate(log.filter(r => r.date !== today));
+  const pct = goal ? Math.min(100, Math.round((todayTotal / goal) * 100)) : 0;
+
+  viewEl.innerHTML = `
+    <div class="panel">
+      <h3>오늘 목표</h3>
+      <div class="goal-row">
+        <div class="field"><label>하루 단백질 목표(g)</label><input type="number" id="goalInput" min="0" step="1" inputmode="numeric" value="${goal ?? ""}"></div>
+        <button class="primary" id="saveGoalBtn">저장</button>
+      </div>
+      ${goal ? `
+        <div class="progress-bar"><div class="fill ${todayTotal >= goal ? "over" : ""}" style="width:${pct}%"></div></div>
+        <div class="progress-label"><span>오늘 <b>${todayTotal}g</b> 섭취</span><span>목표 ${goal}g (${pct}%)</span></div>
+      ` : `<div class="food-hint" style="margin-top:8px">목표를 저장하면 진행률이 표시됨</div>`}
+    </div>
+
+    <div class="panel">
+      <h3>음식 추가</h3>
+      <div class="food-form">
+        <div class="row">
+          <input type="text" id="foodNameInput" list="foodOptions" placeholder="음식 이름 (예: 서브웨이 6인치 참치)" autocomplete="off">
+        </div>
+        <datalist id="foodOptions">
+          ${FOOD_DB.map(f => `<option value="${f.name}">${f.category} · 단백질 ${f.protein}g</option>`).join("")}
+        </datalist>
+        <div class="row">
+          <div class="field"><label>단백질(g)</label><input type="number" id="proteinInput" min="0" step="1" inputmode="numeric"></div>
+          <div class="field"><label>칼로리(kcal, 선택)</label><input type="number" id="kcalInput" min="0" step="1" inputmode="numeric"></div>
+          <button class="primary" id="addFoodBtn">추가</button>
+        </div>
+        <div class="food-hint">목록에 없는 음식은 이름만 입력하고 단백질량을 직접 추정해서 적으면 됨</div>
+      </div>
+      <div style="margin-top:14px">
+        ${todayEntries.length === 0 ? '<div class="empty">아직 기록된 음식이 없음</div>' : renderTodayFoodTable(todayEntries)}
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>지난 기록</h3>
+      ${pastEntries.length === 0 ? '<div class="empty">이전 기록 없음 — 오늘이 첫 기록</div>' : pastEntries.map(e => `
+        <div class="history-item">
+          <span class="d">${e.date}</span>
+          <span>${e.foods.map(f => f.name).join(" · ")} (총 ${e.total}g)</span>
+        </div>
+      `).join("")}
+    </div>
+  `;
+
+  document.getElementById("foodNameInput").addEventListener("input", (e) => {
+    const match = FOOD_DB.find(f => f.name === e.target.value);
+    if (match) {
+      document.getElementById("proteinInput").value = match.protein;
+      document.getElementById("kcalInput").value = match.kcal;
+    }
+  });
+
+  document.getElementById("saveGoalBtn").onclick = () => {
+    const g = parseFloat(document.getElementById("goalInput").value);
+    if (isNaN(g) || g <= 0) return;
+    saveProteinGoal(g);
+    renderNutrition();
+  };
+
+  document.getElementById("addFoodBtn").onclick = () => {
+    const name = document.getElementById("foodNameInput").value.trim();
+    const protein = parseFloat(document.getElementById("proteinInput").value);
+    const kcal = parseFloat(document.getElementById("kcalInput").value);
+    if (!name || isNaN(protein) || protein < 0) {
+      document.getElementById("proteinInput").focus();
+      return;
+    }
+    const log2 = loadNutritionLog();
+    log2.push({
+      id: Date.now() + Math.random().toString(36).slice(2, 7),
+      date: today,
+      name,
+      protein,
+      kcal: isNaN(kcal) ? null : kcal,
+    });
+    saveNutritionLog(log2);
+    renderNutrition();
+  };
+}
+
+function renderTodayFoodTable(entries) {
+  const rows = entries.map(r => `
+    <tr>
+      <td>${r.name}</td>
+      <td>${r.protein}g</td>
+      <td>${r.kcal != null ? r.kcal + "kcal" : "-"}</td>
+      <td class="del"><span data-id="${r.id}" data-type="nutrition">삭제</span></td>
+    </tr>
+  `).join("");
+  return `<table class="log"><tr><th>음식</th><th>단백질</th><th>칼로리</th><th></th></tr>${rows}</table>`;
+}
+
+function groupNutritionByDate(rows) {
+  const map = {};
+  rows.forEach(r => {
+    if (!map[r.date]) map[r.date] = [];
+    map[r.date].push(r);
+  });
+  return Object.keys(map).sort((a, b) => b.localeCompare(a)).slice(0, 3).map(date => ({
+    date,
+    foods: map[date],
+    total: map[date].reduce((sum, r) => sum + r.protein, 0),
+  }));
+}
+
+/* ---------- 전체 세션 타이머 ---------- */
+let sessionStart = null;
+function startSessionIfNeeded() {
+  if (sessionStart) return;
+  sessionStart = Date.now();
+}
+function tickSession() {
+  const el = document.getElementById("sessionTime");
+  if (!sessionStart) { el.textContent = "00:00"; return; }
+  const sec = Math.floor((Date.now() - sessionStart) / 1000);
+  el.textContent = fmt(sec);
+}
+setInterval(tickSession, 1000);
+
+function fmt(totalSec) {
+  const m = Math.floor(totalSec / 60).toString().padStart(2, "0");
+  const s = Math.floor(totalSec % 60).toString().padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+/* ---------- 세트간 휴식 인터벌 타이머 ---------- */
+const timerWidget = document.getElementById("timerWidget");
+const timerCard = document.getElementById("timerCard");
+const timerTimeEl = document.getElementById("timerTime");
+let restDuration = 90;
+let remaining = restDuration;
+let timerHandle = null;
+let running = false;
+
+document.querySelectorAll(".presets button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".presets button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    restDuration = Number(btn.dataset.sec);
+    if (!running) { remaining = restDuration; updateTimerDisplay(); }
+  };
+});
+
+document.getElementById("timerToggle").onclick = () => {
+  running ? pauseTimer() : startTimer();
+};
+document.getElementById("timerReset").onclick = () => {
+  pauseTimer();
+  remaining = restDuration;
+  timerCard.classList.remove("done");
+  updateTimerDisplay();
+};
+
+function showTimer() { timerWidget.style.display = "block"; }
+
+function restartTimer() {
+  remaining = restDuration;
+  timerCard.classList.remove("done");
+  updateTimerDisplay();
+  startTimer();
+}
+
+function startTimer() {
+  running = true;
+  document.getElementById("timerToggle").textContent = "일시정지";
+  clearInterval(timerHandle);
+  timerHandle = setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      remaining = 0;
+      updateTimerDisplay();
+      pauseTimer();
+      timerCard.classList.add("done");
+      beep();
+      return;
+    }
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function pauseTimer() {
+  running = false;
+  document.getElementById("timerToggle").textContent = "시작";
+  clearInterval(timerHandle);
+}
+
+function updateTimerDisplay() {
+  timerTimeEl.textContent = fmt(remaining);
+}
+
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.5);
+  } catch (e) { /* 오디오 미지원 환경은 무시 */ }
+}
+
+updateTimerDisplay();
+render();
+</script>
+</body>
+</html>
