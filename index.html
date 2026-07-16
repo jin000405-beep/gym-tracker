@@ -104,9 +104,12 @@
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { background: var(--accent-dim); color: var(--accent); border-radius: 999px; padding: 4px 11px; font-size: 12.5px; font-weight: 600; }
 
-  /* 추천 운동 행 */
-  .ex-rec { padding: 11px 0; border-bottom: 1px solid var(--border); }
+  /* 추천 운동 행 (터치하면 세트 기록으로 이동) */
+  .ex-rec { padding: 11px 8px; margin: 0 -8px; border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 8px; }
   .ex-rec:last-child { border-bottom: none; }
+  .ex-rec:hover { background: var(--surface-2); }
+  .ex-rec:active { transform: scale(0.99); }
+  .badge.log { color: var(--accent); border-color: rgba(255,95,58,0.4); background: var(--accent-dim); font-weight: 600; }
   .ex-rec-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .ex-name { font-size: 14.5px; font-weight: 600; }
   .ex-group { font-size: 11.5px; color: var(--text-dim); font-weight: 500; }
@@ -362,17 +365,26 @@ const DB = {
     subparts: {
       upper: { name: "상부가슴", exercises: [
         { name: "인클라인 바벨 벤치프레스", cue: "각도 30도 내외 유지, 어깨보다 팔꿈치 낮게" },
-        { name: "인클라인 덤벨프레스", cue: "가동범위 크게, 아래에서 스트레치 느끼기" },
+        { name: "인클라인 덤벨 프레스", cue: "가동범위 크게, 아래에서 스트레치 느끼기" },
+        { name: "인클라인 스미스머신 프레스", cue: "궤도가 고정돼 윗가슴에 집중하기 쉬움" },
         { name: "로우-투-하이 케이블 크로스오버", cue: "케이블 낮은 위치에서 대각선으로 끌어올리기" },
+        { name: "리버스그립 벤치프레스", cue: "언더핸드 그립으로 상부 대흉근 자극 증가" },
       ]},
       mid: { name: "중부가슴", exercises: [
-        { name: "플랫 벤치프레스", cue: "견갑 모으고 가슴 내밀기, 봉은 명치 라인으로" },
-        { name: "플랫 덤벨프레스", cue: "손목 정렬 유지, 내릴 때 천천히" },
-        { name: "딥스(체스트 버전)", cue: "상체 앞으로 숙여서 가슴 자극" },
+        { name: "플랫 바벨 벤치프레스", cue: "견갑 모으고 가슴 내밀기, 봉은 명치 라인으로" },
+        { name: "플랫 덤벨 프레스", cue: "손목 정렬 유지, 내릴 때 천천히" },
+        { name: "체스트 프레스 머신", cue: "궤도 고정, 가슴 수축에 집중하기 좋음" },
+        { name: "펙덱 플라이", cue: "팔꿈치로 원을 그리듯 가슴 중앙으로 모으기" },
+        { name: "케이블 크로스오버", cue: "약간 앞으로 숙여 가슴 중앙에서 쥐어짜기" },
+        { name: "스퀴즈 프레스", cue: "덤벨 두 개를 맞붙여 밀며 가슴 안쪽 자극" },
+        { name: "플랫 덤벨 플라이", cue: "팔꿈치 살짝 굽힌 채 크게 벌렸다 모으기" },
+        { name: "덤벨 풀오버", cue: "흉곽을 크게 벌리며 가슴·광배 동시 신장" },
         { name: "푸시업", cue: "코어 유지, 팔꿈치 45도" },
       ]},
       lower: { name: "하부가슴", exercises: [
-        { name: "디클라인 벤치프레스", cue: "하부 가슴 라인으로 봉 내리기" },
+        { name: "디클라인 바벨 벤치프레스", cue: "하부 가슴 라인으로 봉 내리기" },
+        { name: "디클라인 덤벨 프레스", cue: "하부 가슴 라인으로 내리며 스트레치" },
+        { name: "딥스(체스트 버전)", cue: "상체 앞으로 숙여서 가슴 자극" },
         { name: "하이-투-로우 케이블 크로스오버", cue: "위에서 아래 대각선으로 모으기" },
       ]},
     }
@@ -381,14 +393,19 @@ const DB = {
     name: "등", emoji: "🔙",
     subparts: {
       lat: { name: "광배근(전면)", exercises: [
+        { name: "풀업", cue: "어깨너비보다 넓게 잡고 광배로 몸을 끌어올리기" },
         { name: "랫풀다운", cue: "팔꿈치로 당긴다는 느낌, 어깨 으쓱 금지" },
+        { name: "원암 랫풀다운", cue: "한 팔씩 집중해 광배 가동범위 크게" },
         { name: "언더핸드 풀업", cue: "이두 개입 적게, 광배 수축 집중" },
         { name: "스트레이트암 풀다운", cue: "팔 편 채로 몸 옆까지 당기기" },
       ]},
       mid: { name: "등 중앙(승모/능형근)", exercises: [
-        { name: "벤트오버 바벨로우", cue: "허리 중립, 배꼽 쪽으로 당기기" },
-        { name: "시티드 케이블로우", cue: "견갑 모으며 마무리 동작에서 잠깐 정지" },
-        { name: "티바로우", cue: "가슴 받침 활용, 등 하부 부담 줄이기" },
+        { name: "벤트오버 바벨 로우", cue: "허리 중립, 배꼽 쪽으로 당기기" },
+        { name: "티바 로우", cue: "가슴 받침 활용, 등 하부 부담 줄이기" },
+        { name: "시티드 케이블 로우", cue: "견갑 모으며 마무리 동작에서 잠깐 정지" },
+        { name: "체스트서포티드 로우", cue: "가슴을 패드에 대 반동 차단, 등에 집중" },
+        { name: "원암 덤벨 로우", cue: "벤치에 한 손 짚고 팔꿈치를 뒤로 당기기" },
+        { name: "와이드그립 시티드 로우", cue: "넓게 잡아 상부 등·후면 어깨까지 자극" },
       ]},
       lower: { name: "하부등", exercises: [
         { name: "데드리프트", cue: "바 몸에 붙여서, 허리 말리지 않기" },
@@ -401,19 +418,23 @@ const DB = {
     name: "어깨", emoji: "🎯",
     subparts: {
       front: { name: "전면삼각근", exercises: [
-        { name: "밀리터리 프레스", cue: "코어 조이고 봉은 수직으로" },
+        { name: "오버헤드 프레스", cue: "코어 조이고 봉은 수직으로" },
         { name: "덤벨 숄더프레스", cue: "손목 꺾임 없이 정수리 위로" },
+        { name: "아놀드 프레스", cue: "손바닥을 돌리며 올려 전면·측면 함께 자극" },
         { name: "프론트 레이즈", cue: "반동 없이 어깨높이까지만" },
       ]},
       side: { name: "측면삼각근", exercises: [
         { name: "사이드 레터럴 레이즈", cue: "팔꿈치 살짝 굽히고 옆으로 들기" },
         { name: "케이블 레터럴 레이즈", cue: "몸 반대편에서 당겨오면 텐션 유지 쉬움" },
-        { name: "업라이트로우", cue: "팔꿈치가 손목보다 높게" },
+        { name: "머신 레터럴 레이즈", cue: "궤도 고정, 측면 삼각근에 집중" },
+        { name: "레닝 레터럴 레이즈", cue: "기둥을 잡고 몸을 기울여 하단 텐션 확보" },
+        { name: "업라이트 로우", cue: "팔꿈치가 손목보다 높게" },
       ]},
       rear: { name: "후면삼각근", exercises: [
         { name: "리버스 펙덱 플라이", cue: "가슴 기대고 뒤로 벌리기" },
-        { name: "벤트오버 레터럴 레이즈", cue: "상체 숙이고 옆으로 들어올리기" },
         { name: "페이스풀", cue: "얼굴 쪽으로 당기며 팔꿈치 높게" },
+        { name: "벤트오버 레터럴 레이즈", cue: "상체 숙이고 옆으로 들어올리기" },
+        { name: "케이블 리어 델트 플라이", cue: "케이블을 교차해 후면 삼각근 수축" },
       ]},
     }
   },
@@ -421,24 +442,27 @@ const DB = {
     name: "팔", emoji: "💪",
     subparts: {
       bicepsLong: { name: "이두 장두(바깥쪽·피크)", exercises: [
-        { name: "인클라인 덤벨컬", cue: "벤치에 기대 팔을 뒤로, 장두 스트레치 극대화" },
-        { name: "클로즈그립 바벨컬", cue: "좁은 그립으로 바깥쪽 장두 강조" },
-        { name: "컨센트레이션컬", cue: "팔꿈치 무릎에 고정, 끝까지 짜듯 수축" },
+        { name: "인클라인 덤벨 컬", cue: "벤치에 기대 팔을 뒤로, 장두 스트레치 극대화" },
+        { name: "클로즈그립 바벨 컬", cue: "좁은 그립으로 바깥쪽 장두 강조" },
+        { name: "컨센트레이션 컬", cue: "팔꿈치 무릎에 고정, 끝까지 짜듯 수축" },
+        { name: "케이블 컬", cue: "텐션이 끊기지 않아 이두 지속 자극" },
       ]},
       bicepsShort: { name: "이두 단두(안쪽·너비)", exercises: [
-        { name: "와이드그립 바벨컬", cue: "넓은 그립으로 안쪽 단두 강조" },
-        { name: "프리처컬", cue: "패드에 팔 고정해서 반동 차단, 단두 집중" },
-        { name: "스파이더컬", cue: "상체 숙여 팔이 앞으로 나오게, 단두 자극" },
+        { name: "바벨 컬", cue: "팔꿈치 고정, 반동 최소화" },
+        { name: "덤벨 컬", cue: "손바닥 위로 돌리며 컬" },
+        { name: "와이드그립 바벨 컬", cue: "넓은 그립으로 안쪽 단두 강조" },
+        { name: "프리처 컬", cue: "패드에 팔 고정해서 반동 차단, 단두 집중" },
+        { name: "스파이더 컬", cue: "상체 숙여 팔이 앞으로 나오게, 단두 자극" },
       ]},
       brachialis: { name: "브라키알리스(아래쪽 두께)", exercises: [
-        { name: "해머컬", cue: "손바닥 마주보게, 이두 아래쪽 두께 자극" },
-        { name: "리버스 바벨컬", cue: "손등이 위로, 브라키알리스와 전완 동시 자극" },
-        { name: "크로스바디 해머컬", cue: "몸 앞을 가로질러 반대쪽 어깨 쪽으로 당기기" },
+        { name: "해머 컬", cue: "손바닥 마주보게, 이두 아래쪽 두께 자극" },
+        { name: "리버스 바벨 컬", cue: "손등이 위로, 브라키알리스와 전완 동시 자극" },
+        { name: "크로스바디 해머 컬", cue: "몸 앞을 가로질러 반대쪽 어깨 쪽으로 당기기" },
       ]},
       tricepsLong: { name: "삼두 장두(안쪽·어깨쪽)", exercises: [
         { name: "오버헤드 덤벨 익스텐션", cue: "머리 위에서 팔꿈치 고정, 장두 스트레치 극대화" },
-        { name: "라잉 트라이셉스 익스텐션", cue: "팔꿈치 고정, 이마 뒤쪽으로 내리기" },
         { name: "케이블 오버헤드 익스텐션", cue: "케이블 머리 위로 당겨 팔꿈치 고정하고 펴기" },
+        { name: "라잉 트라이셉스 익스텐션", cue: "팔꿈치 고정, 이마 뒤쪽으로 내리기" },
       ]},
       tricepsLateral: { name: "삼두 외측두(바깥쪽)", exercises: [
         { name: "케이블 푸시다운", cue: "팔꿈치 옆구리에 붙이고 아래로" },
@@ -451,8 +475,9 @@ const DB = {
         { name: "딥스", cue: "상체 세울수록 삼두 개입 증가" },
       ]},
       forearm: { name: "전완", exercises: [
-        { name: "리스트컬", cue: "손목만 움직이기, 작은 가동범위" },
-        { name: "리버스 리스트컬", cue: "손등 방향으로 들어올리기" },
+        { name: "리스트 컬", cue: "손목만 움직이기, 작은 가동범위" },
+        { name: "리버스 리스트 컬", cue: "손등 방향으로 들어올리기" },
+        { name: "파머스 워크", cue: "무거운 덤벨 들고 걸어 악력·전완 강화" },
       ]},
     }
   },
@@ -461,28 +486,31 @@ const DB = {
     subparts: {
       quad: { name: "대퇴사두", exercises: [
         { name: "스쿼트", cue: "무릎 발끝 방향, 가슴 세우기" },
-        { name: "레그프레스", cue: "허리 뜨지 않는 범위까지만" },
-        { name: "레그익스텐션", cue: "무릎 완전히 펴지 말고 살짝 남기기" },
+        { name: "레그 프레스", cue: "허리 뜨지 않는 범위까지만" },
+        { name: "핵 스쿼트", cue: "궤도 고정, 사두에 집중" },
+        { name: "레그 익스텐션", cue: "무릎 완전히 펴지 말고 살짝 남기기" },
         { name: "런지", cue: "앞무릎 발끝 넘지 않게" },
       ]},
       ham: { name: "햄스트링", exercises: [
         { name: "루마니안 데드리프트", cue: "무릎 살짝 고정, 엉덩이 뒤로 빼기" },
-        { name: "레그컬", cue: "발목 당기며 완전 수축" },
+        { name: "레그 컬", cue: "발목 당기며 완전 수축" },
+        { name: "스티프레그 데드리프트", cue: "무릎 편 채 햄스트링 신장" },
         { name: "굿모닝", cue: "가벼운 중량으로 힌지 패턴" },
       ]},
       glute: { name: "둔근", exercises: [
-        { name: "힙쓰러스트", cue: "정점에서 엉덩이 짜듯 수축" },
-        { name: "케이블 킥백", cue: "허리 반동 없이 다리만 뒤로" },
+        { name: "힙 쓰러스트", cue: "정점에서 엉덩이 짜듯 수축" },
         { name: "불가리안 스플릿 스쿼트", cue: "뒷발은 지지만, 앞다리로 밀기" },
+        { name: "스모 데드리프트", cue: "다리 넓게 벌려 둔근·내전근 자극" },
+        { name: "케이블 킥백", cue: "허리 반동 없이 다리만 뒤로" },
       ]},
       calfGastro: { name: "비복근(선 자세·종아리 볼륨)", exercises: [
-        { name: "스탠딩 카프레이즈", cue: "무릎 펴고 끝까지 올렸다 완전히 늘리기" },
-        { name: "레그프레스 카프레이즈", cue: "발끝으로 밀며 무릎 편 상태 유지" },
-        { name: "원레그 카프레이즈", cue: "한 발로 균형 잡고 가동범위 최대로" },
+        { name: "스탠딩 카프 레이즈", cue: "무릎 펴고 끝까지 올렸다 완전히 늘리기" },
+        { name: "레그 프레스 카프 레이즈", cue: "발끝으로 밀며 무릎 편 상태 유지" },
+        { name: "원레그 카프 레이즈", cue: "한 발로 균형 잡고 가동범위 최대로" },
       ]},
       calfSoleus: { name: "가자미근(앉은 자세·아래쪽)", exercises: [
-        { name: "시티드 카프레이즈", cue: "무릎 굽힌 상태에서 가자미근 집중" },
-        { name: "벤트니 카프레이즈", cue: "무릎 굽혀 스미스머신 등에서 수행" },
+        { name: "시티드 카프 레이즈", cue: "무릎 굽힌 상태에서 가자미근 집중" },
+        { name: "벤트니 카프 레이즈", cue: "무릎 굽혀 수행, 가자미근 자극" },
       ]},
     }
   },
@@ -495,6 +523,7 @@ const DB = {
       ]},
       lower: { name: "하복부", exercises: [
         { name: "레그레이즈", cue: "다리 내릴 때 허리 뜨지 않게" },
+        { name: "행잉 레그 레이즈", cue: "매달려 다리를 들어 하복부 자극" },
         { name: "리버스 크런치", cue: "골반을 말아 올린다는 느낌" },
         { name: "마운틴 클라이머", cue: "코어 긴장 유지하며 빠르게" },
       ]},
@@ -502,6 +531,14 @@ const DB = {
         { name: "사이드 플랭크", cue: "몸이 일직선, 골반 처지지 않게" },
         { name: "러시안 트위스트", cue: "허리 아닌 상체 전체로 회전" },
         { name: "우드촙", cue: "대각선으로 자르듯 회전 동작" },
+      ]},
+      stability: { name: "코어 안정성", exercises: [
+        { name: "플랭크", cue: "머리부터 발끝까지 일직선 유지" },
+        { name: "데드버그", cue: "허리 바닥에 붙인 채 팔다리 교차" },
+        { name: "버드독", cue: "네발 자세에서 반대 팔·다리 뻗기" },
+        { name: "할로우 홀드", cue: "허리를 바닥에 붙이고 바나나 모양 유지" },
+        { name: "팔로프 프레스", cue: "케이블을 밀며 몸통 회전에 저항" },
+        { name: "앱 롤아웃", cue: "복부 긴장 유지하며 굴려 나갔다 오기" },
       ]},
     }
   },
@@ -596,7 +633,7 @@ const GOALS = {
       exercises: [
         { name: "케이블 크로스오버", stars: 5, level: "초급", gear: "케이블", beginner: true },
         { name: "펙덱 플라이", stars: 4, level: "초급", gear: "머신", beginner: true },
-        { name: "스퀴즈 프레스(덤벨 붙여 밀기)", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "스퀴즈 프레스", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
         { name: "플랫 덤벨 플라이", stars: 3, level: "중급", gear: "프리웨이트", beginner: false },
       ],
       tips: ["동작 끝에서 1~2초 정지하며 가슴을 쥐어짜기", "손이 몸 중앙선을 넘도록 충분히 모으기", "무게보다 수축 느낌을 우선"],
@@ -668,8 +705,8 @@ const GOALS = {
       focus: ["광배근(상부)", "대원근"],
       why: "V라인은 등 상단이 옆으로 벌어질 때 완성됩니다. 넓은 그립 수직 당김이 광배 상단을 옆으로 키웁니다.",
       exercises: [
-        { name: "풀업(와이드 그립)", stars: 5, level: "중급", gear: "맨몸", beginner: false },
-        { name: "랫풀다운(와이드 그립)", stars: 5, level: "초급", gear: "머신", beginner: true },
+        { name: "풀업", stars: 5, level: "중급", gear: "맨몸", beginner: false },
+        { name: "랫풀다운", stars: 5, level: "초급", gear: "머신", beginner: true },
         { name: "원암 랫풀다운", stars: 4, level: "초급", gear: "머신", beginner: true },
         { name: "스트레이트암 풀다운", stars: 3, level: "초급", gear: "케이블", beginner: true },
       ],
@@ -727,8 +764,8 @@ const GOALS = {
       why: "측면 삼각근은 지속 장력에 잘 반응합니다. 케이블·레닝 자세로 장력이 끊기지 않게 하면 자극이 극대화됩니다.",
       exercises: [
         { name: "케이블 레터럴 레이즈", stars: 5, level: "초급", gear: "케이블", beginner: true },
-        { name: "덤벨 사이드 레터럴 레이즈", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
-        { name: "레닝(기울여) 레터럴 레이즈", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "사이드 레터럴 레이즈", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "레닝 레터럴 레이즈", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
         { name: "머신 레터럴 레이즈", stars: 3, level: "초급", gear: "머신", beginner: true },
       ],
       tips: ["케이블을 몸 반대편에서 당겨 하단에서도 장력 유지", "동작 내내 천천히, 상단에서 잠깐 정지", "고반복(15~20회)으로 펌핑"],
@@ -754,7 +791,7 @@ const GOALS = {
       focus: ["전면 삼각근", "측면 삼각근", "후면 삼각근"],
       why: "입체감은 세 갈래의 균형에서 나옵니다. 오버헤드 프레스로 전체 볼륨을, 레이즈·리버스 플라이로 측·후면을 보강하는 조합이 이상적입니다.",
       exercises: [
-        { name: "오버헤드 프레스(밀리터리 프레스)", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "오버헤드 프레스", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
         { name: "사이드 레터럴 레이즈", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
         { name: "리버스 펙덱 플라이", stars: 4, level: "초급", gear: "머신", beginner: true },
         { name: "아놀드 프레스", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
@@ -828,7 +865,7 @@ const GOALS = {
       exercises: [
         { name: "클로즈그립 벤치프레스", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
         { name: "딥스", stars: 5, level: "중급", gear: "맨몸", beginner: false },
-        { name: "오버헤드 익스텐션", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "오버헤드 덤벨 익스텐션", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
         { name: "케이블 푸시다운", stars: 4, level: "초급", gear: "케이블", beginner: true },
       ],
       tips: ["복합운동으로 무게를, 고립운동으로 디테일을", "팔꿈치를 몸통에 붙여 삼두에 집중", "장두 자극을 위해 오버헤드 동작 포함"],
@@ -853,7 +890,7 @@ const GOALS = {
       focus: ["삼두근 외측두"],
       why: "외측두는 팔꿈치를 몸통에 붙인 푸시다운 각도에서 강하게 동원됩니다. 특히 손등이 위를 향한 그립에서 자극이 큽니다.",
       exercises: [
-        { name: "케이블 푸시다운(스트레이트 바)", stars: 5, level: "초급", gear: "케이블", beginner: true },
+        { name: "케이블 푸시다운", stars: 5, level: "초급", gear: "케이블", beginner: true },
         { name: "원암 케이블 푸시다운", stars: 4, level: "초급", gear: "케이블", beginner: true },
         { name: "킥백", stars: 3, level: "초급", gear: "프리웨이트", beginner: true },
       ],
@@ -927,7 +964,7 @@ const GOALS = {
       exercises: [
         { name: "스탠딩 카프 레이즈", stars: 5, level: "초급", gear: "머신", beginner: true },
         { name: "시티드 카프 레이즈", stars: 5, level: "초급", gear: "머신", beginner: true },
-        { name: "레그프레스 카프 레이즈", stars: 4, level: "초급", gear: "머신", beginner: true },
+        { name: "레그 프레스 카프 레이즈", stars: 4, level: "초급", gear: "머신", beginner: true },
       ],
       tips: ["끝까지 올리고 완전히 늘리는 큰 가동범위", "정점에서 1초 정지", "고반복(15~20회)과 다양한 발 각도"],
       mistakes: ["반동으로 튕기듯 하는 것", "가동범위를 짧게 쓰는 것", "무릎 편 자세만/굽힌 자세만 하는 것"],
@@ -1032,7 +1069,7 @@ const PHYSIQUE = [
     desc: "가슴·등·어깨·팔을 고루 두껍게 키워 정면·측면 어디서 봐도 꽉 찬 판금 갑옷 같은 상체를 만듭니다.",
     muscles: ["대흉근", "광배근", "삼각근", "삼두근"],
     exercises: [
-      { name: "벤치프레스", group: "가슴", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "플랫 바벨 벤치프레스", group: "가슴", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
       { name: "벤트오버 바벨 로우", group: "등", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
       { name: "오버헤드 프레스", group: "어깨", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
       { name: "딥스", group: "가슴/삼두", stars: 4, level: "중급", gear: "맨몸", beginner: false },
@@ -1086,7 +1123,7 @@ const PHYSIQUE = [
     desc: "가슴·등·어깨를 복합운동으로 함께 키워 상체 실루엣 전체를 크게 만듭니다.",
     muscles: ["대흉근", "광배근", "삼각근", "승모근"],
     exercises: [
-      { name: "벤치프레스", group: "가슴", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "플랫 바벨 벤치프레스", group: "가슴", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
       { name: "벤트오버 바벨 로우", group: "등", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
       { name: "오버헤드 프레스", group: "어깨", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
       { name: "풀업", group: "등", stars: 4, level: "중급", gear: "맨몸", beginner: false },
@@ -1101,7 +1138,7 @@ const PHYSIQUE = [
     muscles: ["전신(가슴·등·어깨·팔·하체·코어)"],
     exercises: [
       { name: "스쿼트", group: "하체", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
-      { name: "벤치프레스", group: "가슴", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "플랫 바벨 벤치프레스", group: "가슴", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
       { name: "벤트오버 바벨 로우", group: "등", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
       { name: "오버헤드 프레스", group: "어깨", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
       { name: "데드리프트", group: "등/하체", stars: 4, level: "고급", gear: "프리웨이트", beginner: false },
@@ -1180,15 +1217,28 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 function isGoalPath() {
   return typeof path[1] === "string" && path[1].indexOf("goal:") === 0;
 }
+function isExPath(seg) {
+  return typeof seg === "string" && seg.indexOf("ex:") === 0;
+}
+/* 운동명으로 DB에서 폼 큐 찾기 (목표/체형에서 진입 시 사용) */
+function cueFor(name) {
+  for (const gk in DB) {
+    for (const sk in DB[gk].subparts) {
+      const found = DB[gk].subparts[sk].exercises.find(e => e.name === name);
+      if (found) return found.cue;
+    }
+  }
+  return "";
+}
 
 function renderCrumbs() {
   // 체형 목표 모드
   if (mode === "physique") {
     if (path.length === 0) { crumbsEl.innerHTML = ""; return; }
     const p = PHYSIQUE.find(x => x.id === path[0]);
-    crumbsEl.innerHTML = `<button class="back">← 뒤로</button><span class="path">${p ? p.title : ""}</span>`;
-    crumbsEl.querySelector(".back").onclick = () => { path.pop(); render(); };
-    return;
+    let label = p ? p.title : "";
+    if (path.length === 2 && isExPath(path[1])) label += " › " + path[1].slice(3);
+    return crumbsBar(label);
   }
   if (mode !== "workout" || path.length === 0) { crumbsEl.innerHTML = ""; return; }
   const group = DB[path[0]];
@@ -1197,12 +1247,17 @@ function renderCrumbs() {
     const goals = GOALS[path[0]] || [];
     const g = goals.find(x => x.id === path[1].slice(5));
     if (g) label += " › " + g.title;
+    if (path.length === 3 && isExPath(path[2])) label += " › " + path[2].slice(3);
   } else {
     const sub = path[1] ? group.subparts[path[1]] : null;
     const exIdx = path[2];
     if (sub) label += " › " + sub.name;
-    if (exIdx !== undefined) label += " › " + sub.exercises[exIdx].name;
+    if (typeof exIdx === "number") label += " › " + sub.exercises[exIdx].name;
   }
+  crumbsBar(label);
+}
+
+function crumbsBar(label) {
   crumbsEl.innerHTML = `<button class="back">← 뒤로</button><span class="path">${label}</span>`;
   crumbsEl.querySelector(".back").onclick = () => { path.pop(); render(); };
 }
@@ -1212,12 +1267,25 @@ function render() {
   if (mode === "nutrition") return renderNutrition();
   if (mode === "physique") {
     if (path.length === 0) return renderPhysiqueList();
-    return renderPhysiqueDetail();
+    if (path.length === 1) return renderPhysiqueDetail();
+    // [physiqueId, "ex:운동명"] — 추천 운동 세트 기록
+    const name = path[1].slice(3);
+    const p = PHYSIQUE.find(x => x.id === path[0]);
+    return renderExerciseDetail(name, cueFor(name), "체형 목표", p ? p.title : "");
   }
   if (path.length === 0) return renderGroups();
   if (path.length === 1) return renderGroupHome();
   if (path.length === 2) return isGoalPath() ? renderGoalDetail() : renderExercises();
-  if (path.length === 3) return renderDetail();
+  if (path.length === 3) {
+    if (isExPath(path[2])) {
+      // [부위, "goal:목표id", "ex:운동명"] — 목표별 추천 운동 세트 기록
+      const name = path[2].slice(3);
+      const goals = GOALS[path[0]] || [];
+      const g = goals.find(x => x.id === path[1].slice(5));
+      return renderExerciseDetail(name, cueFor(name), DB[path[0]].name, g ? g.title : "");
+    }
+    return renderDetail();
+  }
 }
 
 function renderGroups() {
@@ -1277,10 +1345,10 @@ function renderGroupHome() {
 /* 별점 문자열 (우선순위) */
 function starStr(n) { return "★".repeat(n) + "☆".repeat(5 - n); }
 
-/* 추천 운동 리스트 HTML (showGroup: 체형 목표에서 부위 라벨 표시) */
+/* 추천 운동 리스트 HTML (showGroup: 체형 목표에서 부위 라벨 표시). 각 행은 터치하면 세트 기록 화면으로 이동 */
 function exRecList(exs, showGroup) {
   return exs.map(e => `
-    <div class="ex-rec">
+    <div class="ex-rec" data-ex="${e.name}">
       <div class="ex-rec-head">
         <span class="ex-name">${e.name}${showGroup && e.group ? ` <span class="ex-group">${e.group}</span>` : ""}</span>
         <span class="stars">${starStr(e.stars)}</span>
@@ -1289,6 +1357,7 @@ function exRecList(exs, showGroup) {
         <span class="badge">${e.level}</span>
         <span class="badge">${e.gear}</span>
         ${e.beginner ? '<span class="badge beg">초보자 추천</span>' : ""}
+        <span class="badge log">세트 기록 →</span>
       </div>
     </div>`).join("");
 }
@@ -1302,10 +1371,13 @@ function renderGoalDetail() {
     <div class="panel"><h3>목표 설명</h3><p class="goal-desc">${g.desc}</p></div>
     <div class="panel"><h3>집중 근육</h3><div class="chips">${g.focus.map(m => `<span class="chip">${m}</span>`).join("")}</div></div>
     <div class="panel"><h3>왜 효과적인가</h3><p class="goal-desc">${g.why}</p></div>
-    <div class="panel"><h3>추천 운동 (우선순위순)</h3>${exRecList(g.exercises, false)}</div>
+    <div class="panel"><h3>추천 운동 (우선순위순 · 터치하면 기록)</h3>${exRecList(g.exercises, false)}</div>
     <div class="panel"><h3>운동 팁</h3><ul class="tip-list">${g.tips.map(t => `<li>${t}</li>`).join("")}</ul></div>
     <div class="panel"><h3>자주 하는 실수</h3><ul class="mistake-list">${g.mistakes.map(t => `<li>${t}</li>`).join("")}</ul></div>
   `;
+  viewEl.querySelectorAll(".ex-rec").forEach(el => {
+    el.onclick = () => { path = [path[0], path[1], "ex:" + el.dataset.ex]; render(); };
+  });
 }
 
 function renderPhysiqueList() {
@@ -1330,10 +1402,13 @@ function renderPhysiqueDetail() {
     <div class="detail-head"><h2>${p.emoji} ${p.title}</h2></div>
     <div class="panel"><h3>목표 설명</h3><p class="goal-desc">${p.desc}</p></div>
     <div class="panel"><h3>필요한 근육</h3><div class="chips">${p.muscles.map(m => `<span class="chip">${m}</span>`).join("")}</div></div>
-    <div class="panel"><h3>추천 운동 (부위별 · 우선순위순)</h3>${exRecList(p.exercises, true)}</div>
+    <div class="panel"><h3>추천 운동 (부위별 · 우선순위순 · 터치하면 기록)</h3>${exRecList(p.exercises, true)}</div>
     <div class="panel"><h3>운동 팁</h3><ul class="tip-list">${p.tips.map(t => `<li>${t}</li>`).join("")}</ul></div>
     <div class="panel"><h3>자주 하는 실수</h3><ul class="mistake-list">${p.mistakes.map(t => `<li>${t}</li>`).join("")}</ul></div>
   `;
+  viewEl.querySelectorAll(".ex-rec").forEach(el => {
+    el.onclick = () => { path = [path[0], "ex:" + el.dataset.ex]; render(); };
+  });
 }
 
 function renderExercises() {
@@ -1353,19 +1428,25 @@ function renderExercises() {
   });
 }
 
+// 운동별(부위→세부부위→운동) 진입점 — DB에서 운동 정보를 꺼내 공통 상세 렌더러로 넘김
 function renderDetail() {
   const group = DB[path[0]];
   const sub = group.subparts[path[1]];
   const ex = sub.exercises[path[2]];
+  renderExerciseDetail(ex.name, ex.cue, group.name, sub.name);
+}
+
+// 공통 운동 상세: 운동명 기준으로 세트 기록/조회. 운동별·목표별·체형 목표 어디서 진입해도 동일 화면.
+function renderExerciseDetail(exName, exCue, groupLabel, subLabel) {
   const log = loadLog();
   const today = new Date().toISOString().slice(0, 10);
-  const todaySets = log.filter(r => r.exercise === ex.name && r.date === today);
-  const pastEntries = groupPastByDate(log.filter(r => r.exercise === ex.name && r.date !== today));
+  const todaySets = log.filter(r => r.exercise === exName && r.date === today);
+  const pastEntries = groupPastByDate(log.filter(r => r.exercise === exName && r.date !== today));
 
   viewEl.innerHTML = `
     <div class="detail-head">
-      <h2>${ex.name}</h2>
-      <div class="cue">${ex.cue}</div>
+      <h2>${exName}</h2>
+      ${exCue ? `<div class="cue">${exCue}</div>` : ""}
     </div>
 
     <div class="panel">
@@ -1402,16 +1483,16 @@ function renderDetail() {
     log2.push({
       id: Date.now() + Math.random().toString(36).slice(2, 7),
       date: today,
-      group: group.name,
-      subpart: sub.name,
-      exercise: ex.name,
+      group: groupLabel,
+      subpart: subLabel,
+      exercise: exName,
       weight: w,
       reps: r,
     });
     saveLog(log2);
     document.getElementById("wInput").value = "";
     document.getElementById("rInput").value = "";
-    renderDetail();
+    render();
     startSessionIfNeeded();
     showTimer();
     restartTimer();
@@ -1437,11 +1518,10 @@ viewEl.addEventListener("click", (e) => {
   const id = del.dataset.id;
   if (del.dataset.type === "nutrition") {
     saveNutritionLog(loadNutritionLog().filter(r => r.id !== id));
-    renderNutrition();
   } else {
     saveLog(loadLog().filter(r => r.id !== id));
-    renderDetail();
   }
+  render();
 });
 
 function groupPastByDate(rows) {
