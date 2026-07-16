@@ -76,6 +76,53 @@
   }
   .tab-btn.active { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
 
+  /* 운동별/목표별 서브 토글 */
+  .subtabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .subtab {
+    flex: 1;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-dim);
+    border-radius: 9px; padding: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  }
+  .subtab.active { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+
+  /* 목표/체형 카드 */
+  .goal-card {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; cursor: pointer; text-align: left; color: var(--text);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .goal-card:hover { background: var(--surface-2); border-color: rgba(255,95,58,0.4); }
+  .goal-card:active { transform: scale(0.99); }
+  .goal-card .goal-emoji { font-size: 24px; margin-bottom: 4px; }
+  .goal-card .goal-title { font-size: 15.5px; font-weight: 600; }
+  .goal-card .goal-sub { font-size: 12.5px; color: var(--text-dim); }
+
+  .physique-intro { font-size: 13px; color: var(--text-dim); margin-bottom: 14px; line-height: 1.55; }
+  .goal-desc { font-size: 14px; line-height: 1.65; color: var(--text); margin: 0; }
+
+  /* 집중/필요 근육 칩 */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--accent-dim); color: var(--accent); border-radius: 999px; padding: 4px 11px; font-size: 12.5px; font-weight: 600; }
+
+  /* 추천 운동 행 */
+  .ex-rec { padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .ex-rec:last-child { border-bottom: none; }
+  .ex-rec-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .ex-name { font-size: 14.5px; font-weight: 600; }
+  .ex-group { font-size: 11.5px; color: var(--text-dim); font-weight: 500; }
+  .stars { color: var(--accent); font-size: 13px; letter-spacing: 1px; white-space: nowrap; }
+  .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .badge {
+    font-size: 11px; padding: 3px 8px; border-radius: 6px;
+    background: var(--surface-2); color: var(--text-dim); border: 1px solid var(--border);
+  }
+  .badge.beg { color: var(--good); border-color: rgba(61,220,132,0.4); background: var(--good-dim); }
+
+  .tip-list, .mistake-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .tip-list li, .mistake-list li { font-size: 13.5px; line-height: 1.5; }
+  .tip-list li::marker { color: var(--good); }
+  .mistake-list li::marker { color: var(--accent); }
+
   .goal-row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
   .progress-bar { height: 10px; border-radius: 6px; background: var(--surface-2); overflow: hidden; margin-top: 10px; }
   .progress-bar .fill { height: 100%; background: var(--accent); transition: width 0.2s ease; }
@@ -282,6 +329,7 @@
 
     <div class="tabs" id="tabs">
       <button class="tab-btn active" data-mode="workout">운동</button>
+      <button class="tab-btn" data-mode="physique">체형 목표</button>
       <button class="tab-btn" data-mode="nutrition">영양</button>
     </div>
 
@@ -500,8 +548,598 @@ const FOOD_DB = [
   { name: "견과류 한 줌(30g)", category: "일반식", protein: 6, kcal: 170 },
 ];
 
+/* ---------- 목표별 추천 운동 DB ----------
+   구조: 부위키 → [목표 객체]
+   목표 객체: {
+     id, title, desc(목표 설명), focus(집중 근육 배열), why(효과 근거),
+     exercises: [{ name, stars(1~5 우선순위), level(초급/중급/고급), gear(프리웨이트/머신/케이블/맨몸), beginner(초보자 추천) }],
+     tips[], mistakes[]
+   }
+   새 목표/운동은 이 형식에 맞춰 추가하면 UI에 자동 반영됨. 운동은 우선순위(stars) 높은 순으로 나열. */
+const GOALS = {
+  chest: [
+    {
+      id: "upper-fill", title: "윗가슴 채우기",
+      desc: "쇄골 아래 윗가슴(상부 대흉근)을 키우면 가슴 상단이 봉긋해지고 상체가 갑옷처럼 꽉 차 보입니다.",
+      focus: ["상부 대흉근", "전면 삼각근"],
+      why: "상부 대흉근은 팔을 위-안쪽으로 미는 각도에서 가장 강하게 동원됩니다. 30도 내외 인클라인 프레스가 이 섬유를 직접 겨냥해 평벤치보다 윗가슴 활성도가 높습니다.",
+      exercises: [
+        { name: "인클라인 바벨 벤치프레스", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "인클라인 덤벨 프레스", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "로우-투-하이 케이블 크로스오버", stars: 4, level: "초급", gear: "케이블", beginner: true },
+        { name: "인클라인 스미스머신 프레스", stars: 4, level: "초급", gear: "머신", beginner: true },
+        { name: "리버스그립 벤치프레스", stars: 3, level: "중급", gear: "프리웨이트", beginner: false },
+      ],
+      tips: ["벤치 각도는 30~40도, 너무 세우면 어깨로 부하가 넘어감", "팔꿈치를 몸통보다 약간 아래로 두고 밀어야 윗가슴에 집중", "내릴 때 쇄골 라인으로 바를 유도"],
+      mistakes: ["각도를 45도 이상으로 세워 어깨 운동이 되는 것", "가동범위를 짧게 반만 내리는 것", "무게에 집착해 반동으로 밀어올리는 것"],
+    },
+    {
+      id: "chest-volume", title: "가슴 전체 볼륨 키우기",
+      desc: "가슴 전체 두께와 크기를 키워 상체를 크고 단단하게 만드는 기본 목표입니다.",
+      focus: ["대흉근 전체", "전면 삼각근", "삼두근"],
+      why: "가슴은 큰 복합관절 프레스로 고중량을 다룰 때 성장 자극이 가장 큽니다. 바벨·덤벨 프레스로 볼륨(세트×횟수)을 쌓는 것이 크기 증가의 핵심입니다.",
+      exercises: [
+        { name: "플랫 바벨 벤치프레스", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "플랫 덤벨 프레스", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "체스트 프레스 머신", stars: 4, level: "초급", gear: "머신", beginner: true },
+        { name: "딥스(체스트 버전)", stars: 4, level: "중급", gear: "맨몸", beginner: false },
+        { name: "펙덱 플라이", stars: 3, level: "초급", gear: "머신", beginner: true },
+      ],
+      tips: ["견갑을 모으고 아치를 만들어 어깨를 보호", "주당 총 세트 수를 점진적으로 늘려 볼륨 확보", "프레스 후 플라이로 마무리해 신장 자극 추가"],
+      mistakes: ["매번 같은 무게·횟수로 정체되는 것", "엉덩이를 벤치에서 띄우는 과한 아치", "가슴이 아닌 어깨·삼두로만 미는 자세"],
+    },
+    {
+      id: "inner-line", title: "가슴 안쪽 라인 강조",
+      desc: "가슴 중앙 갈라짐(안쪽 라인)을 선명하게 만들어 정면에서 볼 때 입체감을 줍니다.",
+      focus: ["대흉근 흉골지(안쪽)"],
+      why: "안쪽 섬유는 팔을 몸 중앙으로 완전히 모으는(어덕션) 끝 구간에서 강하게 수축합니다. 케이블·플라이처럼 중앙에서 쥐어짜는 동작이 이 구간을 최대로 자극합니다.",
+      exercises: [
+        { name: "케이블 크로스오버", stars: 5, level: "초급", gear: "케이블", beginner: true },
+        { name: "펙덱 플라이", stars: 4, level: "초급", gear: "머신", beginner: true },
+        { name: "스퀴즈 프레스(덤벨 붙여 밀기)", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "플랫 덤벨 플라이", stars: 3, level: "중급", gear: "프리웨이트", beginner: false },
+      ],
+      tips: ["동작 끝에서 1~2초 정지하며 가슴을 쥐어짜기", "손이 몸 중앙선을 넘도록 충분히 모으기", "무게보다 수축 느낌을 우선"],
+      mistakes: ["중앙까지 모으지 않고 중간에서 멈추는 것", "팔꿈치를 과하게 펴 이두·어깨로 부담이 가는 것", "고중량으로 반동 쓰는 것"],
+    },
+    {
+      id: "lower-chest", title: "아랫가슴 발달",
+      desc: "아랫가슴 라인을 선명하게 만들어 가슴 밑선이 또렷하고 처지지 않아 보이게 합니다.",
+      focus: ["하부 대흉근"],
+      why: "하부 섬유는 팔을 위에서 아래로 미는 각도에서 동원됩니다. 디클라인 프레스와 딥스가 이 방향의 부하를 직접 겁니다.",
+      exercises: [
+        { name: "딥스(체스트 버전)", stars: 5, level: "중급", gear: "맨몸", beginner: false },
+        { name: "디클라인 바벨 벤치프레스", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "하이-투-로우 케이블 크로스오버", stars: 4, level: "초급", gear: "케이블", beginner: true },
+        { name: "디클라인 덤벨 프레스", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      ],
+      tips: ["딥스는 상체를 앞으로 숙여 가슴에 부하를 실기", "케이블은 위에서 아래 대각선으로 모으기", "밑선에서 수축을 확실히 느끼기"],
+      mistakes: ["딥스에서 상체를 세워 삼두 운동이 되는 것", "가동범위를 짧게 하는 것", "어깨가 말리며 앞으로 나오는 자세"],
+    },
+    {
+      id: "chest-thickness", title: "상체를 더 두꺼워 보이게",
+      desc: "가슴의 앞뒤 두께를 키워 옆에서 봐도 상체가 두툼해 보이게 만듭니다.",
+      focus: ["대흉근 전체", "전거근"],
+      why: "두께는 고중량 프레스로 근부피를 키우고, 풀오버로 흉곽을 확장하는 조합에서 잘 나옵니다.",
+      exercises: [
+        { name: "플랫 바벨 벤치프레스", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "인클라인 덤벨 프레스", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "딥스(체스트 버전)", stars: 4, level: "중급", gear: "맨몸", beginner: false },
+        { name: "덤벨 풀오버", stars: 3, level: "중급", gear: "프리웨이트", beginner: false },
+      ],
+      tips: ["가동범위를 크게 써 아래에서 신장 자극 확보", "풀오버로 흉곽을 크게 벌리는 느낌", "프레스는 6~10회 무게로 근부피 자극"],
+      mistakes: ["윗가슴만 편중해 균형이 깨지는 것", "너무 가벼운 무게만 쓰는 것", "풀오버에서 허리가 과하게 젖혀지는 것"],
+    },
+  ],
+  back: [
+    {
+      id: "back-width", title: "등을 넓게 만들기",
+      desc: "광배근의 폭을 키우면 상체가 넓어 보이고 허리가 상대적으로 얇아 보여 V테이퍼 체형을 만드는 데 도움이 됩니다.",
+      focus: ["광배근", "대원근"],
+      why: "광배근은 팔을 위에서 아래로, 몸 옆으로 당기는 세로 당김(수직 풀)에서 가장 넓게 동원됩니다. 풀업·랫풀다운 같은 수직 당김이 등 폭 확장에 핵심입니다.",
+      exercises: [
+        { name: "풀업", stars: 5, level: "중급", gear: "맨몸", beginner: false },
+        { name: "랫풀다운", stars: 5, level: "초급", gear: "머신", beginner: true },
+        { name: "원암 랫풀다운", stars: 4, level: "초급", gear: "머신", beginner: true },
+        { name: "스트레이트암 풀다운", stars: 4, level: "초급", gear: "케이블", beginner: true },
+        { name: "덤벨 풀오버", stars: 3, level: "중급", gear: "프리웨이트", beginner: false },
+      ],
+      tips: ["팔보다 팔꿈치를 아래로 당긴다는 느낌으로 수행", "가슴을 펴고 광배근 수축에 집중", "반동을 최소화"],
+      mistakes: ["팔 힘(이두)으로만 당기기", "허리를 과하게 젖히기", "무게만 높이고 가동범위를 줄이는 것"],
+    },
+    {
+      id: "back-thickness", title: "등 두께 키우기",
+      desc: "등의 앞뒤 두께를 키워 옆·뒤에서 봤을 때 등이 두툼하고 굴곡지게 만듭니다.",
+      focus: ["승모근 중부", "능형근", "광배근"],
+      why: "두께는 팔을 몸쪽으로 당기는 수평 당김(로우)에서 중부 등 근육이 견갑을 모으며 만들어집니다. 로우 계열이 두께의 핵심입니다.",
+      exercises: [
+        { name: "벤트오버 바벨 로우", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "티바 로우", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "체스트서포티드 로우", stars: 4, level: "초급", gear: "머신", beginner: true },
+        { name: "시티드 케이블 로우", stars: 4, level: "초급", gear: "케이블", beginner: true },
+        { name: "원암 덤벨 로우", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+      ],
+      tips: ["배꼽 쪽으로 당기며 마지막에 견갑을 모아 정지", "허리는 중립을 유지해 고정", "당길 때 등으로, 놓을 때 천천히 신장"],
+      mistakes: ["상체를 크게 세웠다 눕혔다 반동 주기", "이두로만 당겨 등 자극이 빠지는 것", "허리를 둥글게 말아 부상 위험을 키우는 것"],
+    },
+    {
+      id: "v-taper-back", title: "V테이퍼 만들기 (등)",
+      desc: "어깨는 넓고 허리는 좁은 역삼각형 실루엣의 핵심인 광배근 상단 폭을 집중 공략합니다.",
+      focus: ["광배근(상부)", "대원근"],
+      why: "V라인은 등 상단이 옆으로 벌어질 때 완성됩니다. 넓은 그립 수직 당김이 광배 상단을 옆으로 키웁니다.",
+      exercises: [
+        { name: "풀업(와이드 그립)", stars: 5, level: "중급", gear: "맨몸", beginner: false },
+        { name: "랫풀다운(와이드 그립)", stars: 5, level: "초급", gear: "머신", beginner: true },
+        { name: "원암 랫풀다운", stars: 4, level: "초급", gear: "머신", beginner: true },
+        { name: "스트레이트암 풀다운", stars: 3, level: "초급", gear: "케이블", beginner: true },
+      ],
+      tips: ["그립을 어깨보다 넓게 잡아 광배 상단을 겨냥", "팔꿈치를 바깥-아래로 당기기", "허리 아닌 광배로 마무리 수축"],
+      mistakes: ["좁은 그립만 쓰는 것", "몸을 뒤로 눕혀 로우처럼 당기는 것", "가동범위 상단(완전 신장)을 생략하는 것"],
+    },
+    {
+      id: "back-reardelt", title: "후면 어깨까지 함께 발달",
+      desc: "등 상단과 후면 삼각근을 함께 자극해 뒷모습의 입체감과 자세를 개선합니다.",
+      focus: ["후면 삼각근", "승모근 중·하부", "능형근"],
+      why: "후면 삼각근과 상부 등은 팔꿈치를 벌리며 당기는 각도에서 함께 동원됩니다. 페이스풀·리버스 플라이가 이 부위를 직접 공략합니다.",
+      exercises: [
+        { name: "페이스풀", stars: 5, level: "초급", gear: "케이블", beginner: true },
+        { name: "리버스 펙덱 플라이", stars: 4, level: "초급", gear: "머신", beginner: true },
+        { name: "벤트오버 레터럴 레이즈", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "와이드그립 시티드 로우", stars: 3, level: "초급", gear: "케이블", beginner: true },
+      ],
+      tips: ["팔꿈치를 어깨 높이로 벌리며 당기기", "가벼운 무게로 후면 삼각근 수축에 집중", "얼굴~목 높이로 당기는 궤적 유지"],
+      mistakes: ["너무 무거워 광배·이두로 당기는 것", "팔꿈치를 아래로 떨어뜨리는 것", "반동으로 휘두르는 것"],
+    },
+    {
+      id: "back-mass", title: "상체를 크게 보이게 (등)",
+      desc: "등 전체의 근량을 키워 상체 실루엣 자체를 크게 만듭니다.",
+      focus: ["광배근", "척추기립근", "승모근", "능형근"],
+      why: "데드리프트 같은 대근육 복합운동은 등 전체와 후면사슬을 한 번에 자극해 전신 근량과 상체 크기를 함께 끌어올립니다.",
+      exercises: [
+        { name: "데드리프트", stars: 5, level: "고급", gear: "프리웨이트", beginner: false },
+        { name: "벤트오버 바벨 로우", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "풀업", stars: 4, level: "중급", gear: "맨몸", beginner: false },
+        { name: "티바 로우", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      ],
+      tips: ["데드리프트는 바를 몸에 붙여 수직으로", "폭(수직 당김)과 두께(로우)를 함께 훈련", "허리 중립 유지가 최우선"],
+      mistakes: ["데드리프트에서 허리를 말아 드는 것", "로우·풀업 없이 데드만 하는 것", "회복 없이 매일 고중량 반복"],
+    },
+  ],
+  shoulder: [
+    {
+      id: "shoulder-width", title: "어깨를 넓어 보이게 만들기",
+      desc: "측면 삼각근을 키우면 어깨 폭이 넓어져 상체가 커 보이고 프레임이 확장됩니다.",
+      focus: ["측면 삼각근"],
+      why: "어깨 너비는 측면 삼각근의 크기가 좌우합니다. 팔을 옆으로 드는 레터럴 레이즈가 이 부위를 가장 고립해서 자극합니다.",
+      exercises: [
+        { name: "사이드 레터럴 레이즈", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "케이블 레터럴 레이즈", stars: 5, level: "초급", gear: "케이블", beginner: true },
+        { name: "머신 레터럴 레이즈", stars: 4, level: "초급", gear: "머신", beginner: true },
+        { name: "업라이트 로우", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      ],
+      tips: ["팔꿈치를 손목보다 살짝 높게 유지", "새끼손가락을 살짝 위로 기울여 측면 자극", "가벼운 무게로 반동 없이 고반복"],
+      mistakes: ["무거운 무게로 반동 쓰며 승모근에 힘 넘기기", "팔을 어깨보다 훨씬 높이 드는 것", "내릴 때 힘을 빼고 툭 떨어뜨리는 것"],
+    },
+    {
+      id: "side-delt", title: "측면 어깨 집중",
+      desc: "측면 삼각근만 고립해 어깨의 봉긋한 캡(둥근 볼륨)을 키웁니다.",
+      focus: ["측면 삼각근"],
+      why: "측면 삼각근은 지속 장력에 잘 반응합니다. 케이블·레닝 자세로 장력이 끊기지 않게 하면 자극이 극대화됩니다.",
+      exercises: [
+        { name: "케이블 레터럴 레이즈", stars: 5, level: "초급", gear: "케이블", beginner: true },
+        { name: "덤벨 사이드 레터럴 레이즈", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "레닝(기울여) 레터럴 레이즈", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "머신 레터럴 레이즈", stars: 3, level: "초급", gear: "머신", beginner: true },
+      ],
+      tips: ["케이블을 몸 반대편에서 당겨 하단에서도 장력 유지", "동작 내내 천천히, 상단에서 잠깐 정지", "고반복(15~20회)으로 펌핑"],
+      mistakes: ["반동으로 올리는 것", "승모근이 먼저 으쓱하는 것", "가동범위를 짧게 쓰는 것"],
+    },
+    {
+      id: "rear-delt", title: "후면 어깨 강화",
+      desc: "자주 소홀해지는 후면 삼각근을 키워 어깨를 입체적으로 만들고 자세를 교정합니다.",
+      focus: ["후면 삼각근"],
+      why: "후면 삼각근은 팔을 뒤·바깥으로 벌리는 동작에서 동원됩니다. 리버스 플라이·페이스풀이 가장 직접적입니다.",
+      exercises: [
+        { name: "리버스 펙덱 플라이", stars: 5, level: "초급", gear: "머신", beginner: true },
+        { name: "페이스풀", stars: 5, level: "초급", gear: "케이블", beginner: true },
+        { name: "벤트오버 레터럴 레이즈", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "케이블 리어 델트 플라이", stars: 4, level: "중급", gear: "케이블", beginner: false },
+      ],
+      tips: ["가슴을 기대거나 숙여 반동을 차단", "가벼운 무게로 후면 삼각근에만 집중", "팔꿈치를 살짝 굽힌 채 벌리기"],
+      mistakes: ["무거워서 등 전체로 당기는 것", "팔을 곧게 펴 이두가 개입하는 것", "고개를 들며 상체가 세워지는 것"],
+    },
+    {
+      id: "shoulder-3d", title: "입체감 있는 어깨 만들기",
+      desc: "전면·측면·후면 삼각근을 고루 발달시켜 어느 각도에서 봐도 둥글고 꽉 찬 어깨를 만듭니다.",
+      focus: ["전면 삼각근", "측면 삼각근", "후면 삼각근"],
+      why: "입체감은 세 갈래의 균형에서 나옵니다. 오버헤드 프레스로 전체 볼륨을, 레이즈·리버스 플라이로 측·후면을 보강하는 조합이 이상적입니다.",
+      exercises: [
+        { name: "오버헤드 프레스(밀리터리 프레스)", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "사이드 레터럴 레이즈", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "리버스 펙덱 플라이", stars: 4, level: "초급", gear: "머신", beginner: true },
+        { name: "아놀드 프레스", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      ],
+      tips: ["프레스로 무게를, 레이즈로 디테일을 채우기", "약한 후면 삼각근에 세트를 더 배분", "세 방향을 한 주기 안에 모두 훈련"],
+      mistakes: ["전면(프레스)만 편중하는 것", "측·후면을 매번 빼먹는 것", "프레스에서 허리를 과하게 젖히는 것"],
+    },
+    {
+      id: "shoulder-frame", title: "프레임 넓히기",
+      desc: "어깨 골격 위에 측면 볼륨을 얹어 몸 전체의 실루엣 폭(프레임)을 키웁니다.",
+      focus: ["측면 삼각근", "승모근 상부", "전면 삼각근"],
+      why: "시각적 프레임은 측면 삼각근 폭과 상부 어깨 볼륨이 만듭니다. 레터럴 레이즈와 프레스로 폭과 두께를 함께 키웁니다.",
+      exercises: [
+        { name: "사이드 레터럴 레이즈", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "오버헤드 프레스", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "케이블 레터럴 레이즈", stars: 4, level: "초급", gear: "케이블", beginner: true },
+        { name: "업라이트 로우", stars: 3, level: "중급", gear: "프리웨이트", beginner: false },
+      ],
+      tips: ["측면 레이즈를 주 운동으로 volume 확보", "프레스로 어깨 전체 두께 보강", "고반복 레이즈를 꾸준히"],
+      mistakes: ["프레스만 하고 측면을 안 하는 것", "매번 같은 무게로 정체되는 것", "승모근으로 으쓱하며 드는 것"],
+    },
+  ],
+  arm: [
+    {
+      id: "biceps-peak", title: "봉긋한 이두 피크 만들기",
+      desc: "이두 장두를 키워 팔을 굽혔을 때 솟아오르는 봉우리(피크)를 만듭니다.",
+      focus: ["이두근 장두(바깥쪽)"],
+      why: "장두는 팔이 몸 뒤로 간 신장 자세에서 강하게 동원됩니다. 인클라인 컬처럼 팔을 뒤로 두는 동작이 피크를 키웁니다.",
+      exercises: [
+        { name: "인클라인 덤벨 컬", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "컨센트레이션 컬", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "클로즈그립 바벨 컬", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "케이블 컬", stars: 3, level: "초급", gear: "케이블", beginner: true },
+      ],
+      tips: ["팔꿈치를 몸 뒤에 고정해 장두를 신장", "동작 끝에서 이두를 최대한 쥐어짜기", "천천히 내리며 신장 자극"],
+      mistakes: ["팔꿈치가 앞으로 나오는 것", "반동으로 올리는 것", "가동범위를 반만 쓰는 것"],
+    },
+    {
+      id: "biceps-size", title: "이두 전체 크기 키우기",
+      desc: "이두 장두·단두를 고루 키워 팔 앞면의 볼륨 자체를 늘립니다.",
+      focus: ["이두근 장두", "이두근 단두"],
+      why: "이두 크기는 고중량 컬로 볼륨을 쌓을 때 커집니다. 바벨·덤벨 컬이 가장 많은 무게를 다룰 수 있어 기본이 됩니다.",
+      exercises: [
+        { name: "바벨 컬", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "덤벨 컬", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "프리처 컬", stars: 4, level: "초급", gear: "머신", beginner: true },
+        { name: "해머 컬", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+      ],
+      tips: ["팔꿈치를 고정하고 이두만으로 올리기", "무게와 반복을 점진적으로 늘리기", "내리는 구간을 천천히"],
+      mistakes: ["어깨·허리 반동으로 올리는 것", "가동범위를 짧게 하는 것", "손목을 과하게 꺾는 것"],
+    },
+    {
+      id: "biceps-forearm", title: "이두를 전완과 함께 강화",
+      desc: "이두와 전완을 함께 키워 팔 전체가 굵고 균형 있게 보이도록 만듭니다.",
+      focus: ["이두근", "상완근", "전완근"],
+      why: "손바닥을 세운 뉴트럴 그립 컬은 이두와 함께 상완근·전완을 강하게 동원해 팔 전체 두께를 키웁니다.",
+      exercises: [
+        { name: "해머 컬", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "리버스 바벨 컬", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "리스트 컬", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "파머스 워크", stars: 3, level: "초급", gear: "프리웨이트", beginner: true },
+      ],
+      tips: ["뉴트럴/리버스 그립으로 전완 개입 극대화", "그립을 꽉 쥐어 악력도 함께 단련", "전완은 회복이 빨라 고반복 가능"],
+      mistakes: ["손목을 흔들며 반동 주는 것", "전완만 하고 이두를 소홀히 하는 것", "무게만 높여 자세가 무너지는 것"],
+    },
+    {
+      id: "triceps-size", title: "팔 둘레 키우기 (삼두)",
+      desc: "팔 둘레의 약 2/3를 차지하는 삼두를 키워 팔을 실제로 굵게 만듭니다.",
+      focus: ["삼두근 전체(장두·외측두·내측두)"],
+      why: "팔 굵기는 이두보다 삼두가 좌우합니다. 클로즈그립 프레스·딥스 같은 복합운동으로 삼두 전체에 고중량을 실어야 둘레가 커집니다.",
+      exercises: [
+        { name: "클로즈그립 벤치프레스", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "딥스", stars: 5, level: "중급", gear: "맨몸", beginner: false },
+        { name: "오버헤드 익스텐션", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "케이블 푸시다운", stars: 4, level: "초급", gear: "케이블", beginner: true },
+      ],
+      tips: ["복합운동으로 무게를, 고립운동으로 디테일을", "팔꿈치를 몸통에 붙여 삼두에 집중", "장두 자극을 위해 오버헤드 동작 포함"],
+      mistakes: ["이두만 열심히 하고 삼두를 방치하는 것", "팔꿈치가 벌어지는 것", "가동범위를 짧게 하는 것"],
+    },
+    {
+      id: "triceps-long", title: "삼두 롱헤드(장두) 집중",
+      desc: "팔 안쪽 아래로 늘어지는 삼두 장두를 키워 팔 뒷면의 두께와 길이를 만듭니다.",
+      focus: ["삼두근 장두"],
+      why: "장두는 어깨관절을 지나는 근육이라 팔을 머리 위로 든 신장 자세에서 가장 강하게 늘어납니다. 오버헤드 동작이 장두를 직접 겨냥합니다.",
+      exercises: [
+        { name: "오버헤드 덤벨 익스텐션", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "케이블 오버헤드 익스텐션", stars: 5, level: "초급", gear: "케이블", beginner: true },
+        { name: "라잉 트라이셉스 익스텐션", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      ],
+      tips: ["팔을 머리 위로 들어 장두를 최대 신장", "팔꿈치를 고정하고 아래에서 확실히 늘리기", "천천히 내리며 신장 자극 확보"],
+      mistakes: ["팔꿈치가 벌어지고 흔들리는 것", "신장 구간을 짧게 하는 것", "어깨로 밀어올리는 것"],
+    },
+    {
+      id: "triceps-lateral", title: "삼두 외측두 강화",
+      desc: "팔 바깥쪽의 말발굽 모양 외측두를 키워 팔이 옆에서 봐도 선명하게 각지게 만듭니다.",
+      focus: ["삼두근 외측두"],
+      why: "외측두는 팔꿈치를 몸통에 붙인 푸시다운 각도에서 강하게 동원됩니다. 특히 손등이 위를 향한 그립에서 자극이 큽니다.",
+      exercises: [
+        { name: "케이블 푸시다운(스트레이트 바)", stars: 5, level: "초급", gear: "케이블", beginner: true },
+        { name: "원암 케이블 푸시다운", stars: 4, level: "초급", gear: "케이블", beginner: true },
+        { name: "킥백", stars: 3, level: "초급", gear: "프리웨이트", beginner: true },
+      ],
+      tips: ["팔꿈치를 옆구리에 붙이고 아래로만 펴기", "동작 끝에서 완전히 펴 외측두를 수축", "가벼운 무게로 짜내듯 고반복"],
+      mistakes: ["상체를 숙여 체중으로 누르는 것", "팔꿈치가 앞뒤로 움직이는 것", "반만 펴고 마는 것"],
+    },
+    {
+      id: "arm-thickness", title: "팔을 더 굵어 보이게 만들기",
+      desc: "이두·삼두·전완을 균형 있게 키워 팔 둘레 전체를 굵게 만듭니다.",
+      focus: ["삼두근", "이두근", "전완근"],
+      why: "굵은 팔은 삼두(둘레의 2/3)를 중심으로 이두·전완을 함께 키울 때 완성됩니다. 복합운동으로 무게를 싣고 고립으로 마무리합니다.",
+      exercises: [
+        { name: "클로즈그립 벤치프레스", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "바벨 컬", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "딥스", stars: 4, level: "중급", gear: "맨몸", beginner: false },
+        { name: "해머 컬", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+      ],
+      tips: ["삼두에 더 많은 볼륨을 배분", "이두·전완도 빠뜨리지 않기", "복합운동 후 고립운동 순서로"],
+      mistakes: ["이두만 편중하는 것", "삼두 장두를 빼먹는 것", "회복 없이 매일 팔만 하는 것"],
+    },
+  ],
+  leg: [
+    {
+      id: "quad-focus", title: "허벅지 앞쪽 강화",
+      desc: "대퇴사두를 키워 허벅지 앞면을 크고 선명하게, 다리를 강하게 만듭니다.",
+      focus: ["대퇴사두근"],
+      why: "사두는 무릎을 펴는 동작에서 동원됩니다. 스쿼트·레그프레스 같은 무릎 주도 복합운동이 사두 전체를 크게 키웁니다.",
+      exercises: [
+        { name: "스쿼트", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "레그 프레스", stars: 5, level: "초급", gear: "머신", beginner: true },
+        { name: "핵 스쿼트", stars: 4, level: "중급", gear: "머신", beginner: false },
+        { name: "레그 익스텐션", stars: 4, level: "초급", gear: "머신", beginner: true },
+        { name: "런지", stars: 3, level: "초급", gear: "프리웨이트", beginner: true },
+      ],
+      tips: ["무릎이 발끝 방향을 향하게 유지", "충분한 깊이로 앉아 사두를 완전히 동원", "발 간격을 좁히면 사두 자극 증가"],
+      mistakes: ["반만 앉는 하프 스쿼트만 하는 것", "무릎이 안쪽으로 모이는 것", "허리가 말리며 상체가 무너지는 것"],
+    },
+    {
+      id: "ham-focus", title: "햄스트링 강화",
+      desc: "허벅지 뒤쪽 햄스트링을 키워 다리 뒷면의 볼륨과 힘, 무릎 안정성을 높입니다.",
+      focus: ["햄스트링"],
+      why: "햄스트링은 고관절을 접었다 펴는 힌지 동작과 무릎을 굽히는 동작에서 동원됩니다. 루마니안 데드리프트와 레그컬이 두 기능을 각각 자극합니다.",
+      exercises: [
+        { name: "루마니안 데드리프트", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "레그 컬", stars: 5, level: "초급", gear: "머신", beginner: true },
+        { name: "스티프레그 데드리프트", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "굿모닝", stars: 3, level: "고급", gear: "프리웨이트", beginner: false },
+      ],
+      tips: ["엉덩이를 뒤로 빼며 햄스트링을 신장", "무릎은 살짝만 굽혀 고정", "바를 다리에 붙여 내리기"],
+      mistakes: ["허리를 말아 힘을 빼는 것", "무릎을 많이 굽혀 스쿼트처럼 되는 것", "신장 없이 무게만 드는 것"],
+    },
+    {
+      id: "glute-focus", title: "엉덩이 볼륨 증가",
+      desc: "둔근을 키워 힙의 볼륨과 라인을 살리고 하체 실루엣을 개선합니다.",
+      focus: ["대둔근", "중둔근"],
+      why: "둔근은 고관절을 펴고 벌리는 동작에서 최대 수축합니다. 힙쓰러스트가 정점에서 둔근에 최대 부하를 주는 대표 운동입니다.",
+      exercises: [
+        { name: "힙 쓰러스트", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+        { name: "불가리안 스플릿 스쿼트", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "스모 데드리프트", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "케이블 킥백", stars: 3, level: "초급", gear: "케이블", beginner: true },
+      ],
+      tips: ["정점에서 엉덩이를 1~2초 쥐어짜기", "턱을 당기고 갈비뼈를 닫아 허리 보호", "발 위치를 조절해 둔근 자극 극대화"],
+      mistakes: ["허리를 젖혀 힘을 허리로 넘기는 것", "가동범위를 짧게 하는 것", "정점에서 수축을 놓치는 것"],
+    },
+    {
+      id: "calf-focus", title: "종아리 발달",
+      desc: "잘 안 자라는 종아리(비복근·가자미근)를 집중 자극해 하체 하단을 채웁니다.",
+      focus: ["비복근", "가자미근"],
+      why: "비복근은 무릎을 편 자세, 가자미근은 무릎을 굽힌 자세에서 각각 강하게 동원됩니다. 선 자세·앉은 자세 카프레이즈를 병행해야 종아리 전체가 큽니다.",
+      exercises: [
+        { name: "스탠딩 카프 레이즈", stars: 5, level: "초급", gear: "머신", beginner: true },
+        { name: "시티드 카프 레이즈", stars: 5, level: "초급", gear: "머신", beginner: true },
+        { name: "레그프레스 카프 레이즈", stars: 4, level: "초급", gear: "머신", beginner: true },
+      ],
+      tips: ["끝까지 올리고 완전히 늘리는 큰 가동범위", "정점에서 1초 정지", "고반복(15~20회)과 다양한 발 각도"],
+      mistakes: ["반동으로 튕기듯 하는 것", "가동범위를 짧게 쓰는 것", "무릎 편 자세만/굽힌 자세만 하는 것"],
+    },
+    {
+      id: "leg-mass", title: "하체 전체 크기 키우기",
+      desc: "사두·햄스트링·둔근을 모두 키워 다리 전체 볼륨과 힘을 극대화합니다.",
+      focus: ["대퇴사두근", "햄스트링", "둔근"],
+      why: "스쿼트·데드 계열 복합운동은 하체 전체를 한 번에 동원해 근량과 호르몬 반응을 크게 끌어올립니다. 하체 크기의 핵심입니다.",
+      exercises: [
+        { name: "스쿼트", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "레그 프레스", stars: 4, level: "초급", gear: "머신", beginner: true },
+        { name: "루마니안 데드리프트", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+        { name: "런지", stars: 3, level: "초급", gear: "프리웨이트", beginner: true },
+      ],
+      tips: ["앞(사두)과 뒤(햄·둔근)를 균형 있게", "복합운동 위주로 점진적 과부하", "충분한 깊이와 회복 확보"],
+      mistakes: ["사두만 하고 뒤쪽을 방치하는 것", "가동범위를 줄여 무게만 드는 것", "하체 회복 없이 무리하는 것"],
+    },
+  ],
+  core: [
+    {
+      id: "abs-definition", title: "복근 선명도 높이기",
+      desc: "복직근을 두껍게 키우고 체지방을 줄여 식스팩을 또렷하게 드러냅니다.",
+      focus: ["복직근"],
+      why: "복근이 보이려면 근육 두께와 낮은 체지방이 함께 필요합니다. 저항을 준 복근 운동으로 근부피를 키우되, 선명도는 식단·체지방 관리가 8할입니다.",
+      exercises: [
+        { name: "케이블 크런치", stars: 5, level: "초급", gear: "케이블", beginner: true },
+        { name: "행잉 레그 레이즈", stars: 5, level: "중급", gear: "맨몸", beginner: false },
+        { name: "크런치", stars: 4, level: "초급", gear: "맨몸", beginner: true },
+        { name: "리버스 크런치", stars: 4, level: "초급", gear: "맨몸", beginner: true },
+      ],
+      tips: ["저항(케이블·중량)을 줘 복근을 근육처럼 훈련", "갈비뼈를 골반 쪽으로 말아 수축", "선명도는 결국 식단·체지방 관리가 핵심"],
+      mistakes: ["복근 운동만 하면 뱃살이 빠진다고 믿는 것(부분 감량 불가)", "목을 당겨 반동 주는 것", "가동범위 없이 흔들기만 하는 것"],
+    },
+    {
+      id: "core-bracing", title: "복압 강화",
+      desc: "코어로 복압을 만들어 무거운 운동에서 몸통을 단단히 지지하는 능력을 키웁니다.",
+      focus: ["복횡근", "복직근", "복사근"],
+      why: "복압은 몸통을 굽히지 않고 버티는 안티-무브먼트 훈련으로 커집니다. 플랭크·데드버그가 복횡근의 지지력을 키웁니다.",
+      exercises: [
+        { name: "플랭크", stars: 5, level: "초급", gear: "맨몸", beginner: true },
+        { name: "데드버그", stars: 4, level: "초급", gear: "맨몸", beginner: true },
+        { name: "팔로프 프레스", stars: 4, level: "중급", gear: "케이블", beginner: false },
+        { name: "할로우 홀드", stars: 3, level: "중급", gear: "맨몸", beginner: false },
+      ],
+      tips: ["숨을 참지 말고 복압을 유지하며 호흡", "갈비뼈를 닫고 골반을 중립으로", "허리가 꺼지지 않게 배를 단단히"],
+      mistakes: ["엉덩이가 솟거나 허리가 꺼지는 것", "시간만 늘리고 긴장을 놓는 것", "버티는 동안 숨을 멈추는 것"],
+    },
+    {
+      id: "core-stability", title: "허리 안정성 향상",
+      desc: "코어의 안티-회전·측면 안정성을 키워 허리 부담을 줄이고 부상을 예방합니다.",
+      focus: ["복사근", "복횡근", "척추기립근"],
+      why: "허리 안정성은 몸통이 비틀리거나 무너지지 않게 버티는 힘에서 나옵니다. 사이드 플랭크·버드독이 측면·후면 코어를 안정화합니다.",
+      exercises: [
+        { name: "사이드 플랭크", stars: 5, level: "초급", gear: "맨몸", beginner: true },
+        { name: "플랭크", stars: 5, level: "초급", gear: "맨몸", beginner: true },
+        { name: "버드독", stars: 4, level: "초급", gear: "맨몸", beginner: true },
+        { name: "백 익스텐션", stars: 3, level: "초급", gear: "맨몸", beginner: true },
+      ],
+      tips: ["몸을 일직선으로 유지하며 골반이 처지지 않게", "천천히 통제된 속도로", "좌우 균형 있게 훈련"],
+      mistakes: ["골반이 아래로 처지는 것", "반동으로 빠르게 흔드는 것", "한쪽만 훈련해 불균형이 생기는 것"],
+    },
+    {
+      id: "core-performance", title: "운동 퍼포먼스 향상",
+      desc: "힘을 전달하고 몸통을 제어하는 기능적 코어를 키워 다른 운동의 수행력을 끌어올립니다.",
+      focus: ["복직근", "복사근", "복횡근"],
+      why: "스쿼트·데드·프레스 모두 강한 코어가 힘 전달의 축이 됩니다. 저항성 코어 운동이 이 전달 능력을 키웁니다.",
+      exercises: [
+        { name: "행잉 레그 레이즈", stars: 5, level: "중급", gear: "맨몸", beginner: false },
+        { name: "앱 롤아웃", stars: 4, level: "고급", gear: "맨몸", beginner: false },
+        { name: "팔로프 프레스", stars: 4, level: "중급", gear: "케이블", beginner: false },
+        { name: "러시안 트위스트", stars: 3, level: "초급", gear: "맨몸", beginner: true },
+      ],
+      tips: ["복압을 만든 상태에서 힘을 내는 연습", "통제된 속도로 전체 가동범위 사용", "복합운동 보조로 주 2~3회"],
+      mistakes: ["반동·속도에만 의존하는 것", "허리로 동작을 대신하는 것", "너무 어려운 동작을 자세 무너진 채 하는 것"],
+    },
+  ],
+};
+
+/* ---------- 체형 목표 DB ----------
+   구조: [체형 객체]
+   체형 객체: { id, title, emoji, desc, muscles(필요 근육 배열),
+     exercises: [{ name, group(부위 라벨), stars, level, gear, beginner }], tips[], mistakes[] }
+   여러 부위를 묶어 추천. 새 체형은 이 형식에 맞춰 추가하면 UI에 자동 반영됨. */
+const PHYSIQUE = [
+  {
+    id: "v-taper", title: "V테이퍼 만들기", emoji: "🔻",
+    desc: "어깨는 넓고 허리는 좁은 역삼각형 실루엣. 광배근 폭과 측면 어깨를 키우면 허리가 상대적으로 얇아 보입니다.",
+    muscles: ["광배근", "측면 삼각근", "후면 삼각근"],
+    exercises: [
+      { name: "풀업", group: "등", stars: 5, level: "중급", gear: "맨몸", beginner: false },
+      { name: "랫풀다운", group: "등", stars: 5, level: "초급", gear: "머신", beginner: true },
+      { name: "사이드 레터럴 레이즈", group: "어깨", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+      { name: "페이스풀", group: "어깨", stars: 4, level: "초급", gear: "케이블", beginner: true },
+      { name: "스트레이트암 풀다운", group: "등", stars: 3, level: "초급", gear: "케이블", beginner: true },
+    ],
+    tips: ["등 폭(수직 당김)과 측면 어깨를 우선순위로", "허리·복사근 벌크는 최소화해 대비 효과 유지", "당길 때 팔이 아닌 광배로 마무리"],
+    mistakes: ["허리·옆구리를 과하게 키워 대비가 줄어드는 것", "로우(두께)만 하고 폭 운동을 빼먹는 것", "측면 어깨를 소홀히 하는 것"],
+  },
+  {
+    id: "armor-torso", title: "갑옷 같은 상체 만들기", emoji: "🛡️",
+    desc: "가슴·등·어깨·팔을 고루 두껍게 키워 정면·측면 어디서 봐도 꽉 찬 판금 갑옷 같은 상체를 만듭니다.",
+    muscles: ["대흉근", "광배근", "삼각근", "삼두근"],
+    exercises: [
+      { name: "벤치프레스", group: "가슴", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "벤트오버 바벨 로우", group: "등", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "오버헤드 프레스", group: "어깨", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "딥스", group: "가슴/삼두", stars: 4, level: "중급", gear: "맨몸", beginner: false },
+      { name: "풀업", group: "등", stars: 4, level: "중급", gear: "맨몸", beginner: false },
+    ],
+    tips: ["미는 근육(가슴·어깨·삼두)과 당기는 근육(등)을 균형 있게", "복합운동 위주로 전체 두께 확보", "주당 부위별 볼륨을 고르게 배분"],
+    mistakes: ["가슴만 키우고 등을 방치해 자세가 말리는 것", "고립운동만 하고 복합운동을 빼는 것", "회복 부족으로 정체되는 것"],
+  },
+  {
+    id: "shoulder-frame", title: "어깨 프레임 넓히기", emoji: "📐",
+    desc: "측면 삼각근을 집중적으로 키워 골격 위에 시각적 폭을 얹어 프레임 자체를 넓힙니다.",
+    muscles: ["측면 삼각근", "전면 삼각근", "승모근 상부"],
+    exercises: [
+      { name: "사이드 레터럴 레이즈", group: "어깨", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+      { name: "케이블 레터럴 레이즈", group: "어깨", stars: 5, level: "초급", gear: "케이블", beginner: true },
+      { name: "오버헤드 프레스", group: "어깨", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "업라이트 로우", group: "어깨", stars: 3, level: "중급", gear: "프리웨이트", beginner: false },
+    ],
+    tips: ["측면 레이즈를 고반복으로 주 3회 이상", "프레스로 어깨 전체 두께를 함께 확보", "장기전이므로 꾸준함이 핵심"],
+    mistakes: ["프레스만 하고 측면을 소홀히 하는 것", "반동으로 승모근에 힘을 넘기는 것", "무게 욕심으로 자세가 무너지는 것"],
+  },
+  {
+    id: "big-arms", title: "팔 둘레 키우기", emoji: "💪",
+    desc: "팔 둘레의 2/3를 차지하는 삼두를 중심으로 이두·전완을 함께 키워 팔을 실제로 굵게 만듭니다.",
+    muscles: ["삼두근", "이두근", "전완근"],
+    exercises: [
+      { name: "클로즈그립 벤치프레스", group: "삼두", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "바벨 컬", group: "이두", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+      { name: "딥스", group: "삼두", stars: 4, level: "중급", gear: "맨몸", beginner: false },
+      { name: "인클라인 덤벨 컬", group: "이두", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "해머 컬", group: "이두/전완", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+    ],
+    tips: ["삼두에 더 많은 볼륨을 배분(둘레 기여도가 큼)", "이두는 장두·단두, 삼두는 장두까지 챙기기", "복합운동 후 고립운동 순서로"],
+    mistakes: ["이두만 편중하는 것", "삼두 장두를 빼먹는 것", "매일 팔만 해 회복이 안 되는 것"],
+  },
+  {
+    id: "thick-back", title: "두꺼운 등 만들기", emoji: "🗿",
+    desc: "승모근 중부·능형근·광배를 로우 위주로 키워 옆·뒤에서 봐도 굴곡진 두꺼운 등을 만듭니다.",
+    muscles: ["승모근 중부", "능형근", "광배근", "척추기립근"],
+    exercises: [
+      { name: "벤트오버 바벨 로우", group: "등", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "티바 로우", group: "등", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "데드리프트", group: "등", stars: 4, level: "고급", gear: "프리웨이트", beginner: false },
+      { name: "시티드 케이블 로우", group: "등", stars: 4, level: "초급", gear: "케이블", beginner: true },
+    ],
+    tips: ["배꼽 쪽으로 당기며 견갑을 끝까지 모으기", "수평 당김(로우) 볼륨을 충분히", "허리 중립 유지로 안전 확보"],
+    mistakes: ["폭(수직 당김)만 하고 두께를 안 하는 것", "반동으로 당겨 등 자극이 빠지는 것", "허리를 말아 부상 위험을 키우는 것"],
+  },
+  {
+    id: "big-upper", title: "상체를 크게 만들기", emoji: "🔝",
+    desc: "가슴·등·어깨를 복합운동으로 함께 키워 상체 실루엣 전체를 크게 만듭니다.",
+    muscles: ["대흉근", "광배근", "삼각근", "승모근"],
+    exercises: [
+      { name: "벤치프레스", group: "가슴", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "벤트오버 바벨 로우", group: "등", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "오버헤드 프레스", group: "어깨", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "풀업", group: "등", stars: 4, level: "중급", gear: "맨몸", beginner: false },
+      { name: "인클라인 덤벨 프레스", group: "가슴", stars: 4, level: "초급", gear: "프리웨이트", beginner: true },
+    ],
+    tips: ["미는 운동·당기는 운동을 균형 있게 배분", "복합운동으로 점진적 과부하", "하체도 병행해야 전체 성장이 잘 됨"],
+    mistakes: ["가슴·어깨(미는 것)만 키우는 것", "당기는 등 운동을 소홀히 하는 것", "충분히 먹지 않아 크기가 안 붙는 것"],
+  },
+  {
+    id: "balanced", title: "균형 잡힌 피지크 만들기", emoji: "⚖️",
+    desc: "특정 부위 편중 없이 전신을 고르게 발달시켜 어디서 봐도 균형 잡힌 몸을 만듭니다.",
+    muscles: ["전신(가슴·등·어깨·팔·하체·코어)"],
+    exercises: [
+      { name: "스쿼트", group: "하체", stars: 5, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "벤치프레스", group: "가슴", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "벤트오버 바벨 로우", group: "등", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "오버헤드 프레스", group: "어깨", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "데드리프트", group: "등/하체", stars: 4, level: "고급", gear: "프리웨이트", beginner: false },
+    ],
+    tips: ["밀기·당기기·하체를 주기적으로 순환", "약한 부위에 세트를 더 배분", "하체를 빼먹지 않는 것이 균형의 핵심"],
+    mistakes: ["상체(특히 가슴)만 편애하는 것", "하체를 건너뛰는 것", "약점 부위를 계속 방치하는 것"],
+  },
+  {
+    id: "glutes", title: "힙 볼륨 키우기", emoji: "🍑",
+    desc: "둔근을 집중적으로 키워 힙의 볼륨과 라인을 살리고 하체 실루엣을 개선합니다.",
+    muscles: ["대둔근", "중둔근", "햄스트링"],
+    exercises: [
+      { name: "힙 쓰러스트", group: "하체", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+      { name: "스모 데드리프트", group: "하체", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "불가리안 스플릿 스쿼트", group: "하체", stars: 4, level: "중급", gear: "프리웨이트", beginner: false },
+      { name: "케이블 킥백", group: "하체", stars: 3, level: "초급", gear: "케이블", beginner: true },
+    ],
+    tips: ["정점에서 엉덩이를 확실히 쥐어짜기", "고관절 신전 위주 동작을 우선", "발 위치·간격을 바꿔 둔근 자극 극대화"],
+    mistakes: ["허리로 힘을 넘겨 젖히는 것", "가동범위를 짧게 하는 것", "사두 위주 스쿼트만 하고 둔근 고립을 안 하는 것"],
+  },
+  {
+    id: "small-waist", title: "허리가 더 얇아 보이는 체형", emoji: "⏳",
+    desc: "위(광배·어깨)를 넓히고 코어를 안정적으로 다듬어, 실제 허리 굵기보다 잘록해 보이는 대비를 만듭니다.",
+    muscles: ["광배근", "측면 삼각근", "복횡근(코어)"],
+    exercises: [
+      { name: "사이드 레터럴 레이즈", group: "어깨", stars: 5, level: "초급", gear: "프리웨이트", beginner: true },
+      { name: "랫풀다운", group: "등", stars: 5, level: "초급", gear: "머신", beginner: true },
+      { name: "풀업", group: "등", stars: 4, level: "중급", gear: "맨몸", beginner: false },
+      { name: "플랭크", group: "코어", stars: 3, level: "초급", gear: "맨몸", beginner: true },
+    ],
+    tips: ["어깨·등 폭을 키워 상대적 대비를 만들기", "외복사근을 무겁게 벌크업하는 운동은 자제", "코어는 두께보다 안정성 위주로"],
+    mistakes: ["무거운 사이드 밴드·러시안 트위스트로 옆구리를 키우는 것", "폭 운동 없이 코어만 하는 것", "체지방 관리를 병행하지 않는 것"],
+  },
+];
+
 /* ---------- 상태 ---------- */
-let mode = "workout"; // "workout" | "nutrition"
+let mode = "workout"; // "workout" | "physique" | "nutrition"
+let workoutView = "exercise"; // 부위 안에서 "exercise"(운동별) | "goal"(목표별 추천)
 let path = []; // ["chest", "upper"] 처럼 쌓임
 const LOG_KEY = "gymTrackerLog";
 const PROTEIN_GOAL_KEY = "gymTrackerProteinGoal";
@@ -533,19 +1171,38 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.onclick = () => {
     mode = btn.dataset.mode;
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
-    if (mode === "workout") path = [];
+    path = [];
+    workoutView = "exercise";
     render();
   };
 });
 
+function isGoalPath() {
+  return typeof path[1] === "string" && path[1].indexOf("goal:") === 0;
+}
+
 function renderCrumbs() {
+  // 체형 목표 모드
+  if (mode === "physique") {
+    if (path.length === 0) { crumbsEl.innerHTML = ""; return; }
+    const p = PHYSIQUE.find(x => x.id === path[0]);
+    crumbsEl.innerHTML = `<button class="back">← 뒤로</button><span class="path">${p ? p.title : ""}</span>`;
+    crumbsEl.querySelector(".back").onclick = () => { path.pop(); render(); };
+    return;
+  }
   if (mode !== "workout" || path.length === 0) { crumbsEl.innerHTML = ""; return; }
   const group = DB[path[0]];
-  const sub = path[1] ? group.subparts[path[1]] : null;
-  const exIdx = path[2];
   let label = group.name;
-  if (sub) label += " › " + sub.name;
-  if (exIdx !== undefined) label += " › " + sub.exercises[exIdx].name;
+  if (isGoalPath()) {
+    const goals = GOALS[path[0]] || [];
+    const g = goals.find(x => x.id === path[1].slice(5));
+    if (g) label += " › " + g.title;
+  } else {
+    const sub = path[1] ? group.subparts[path[1]] : null;
+    const exIdx = path[2];
+    if (sub) label += " › " + sub.name;
+    if (exIdx !== undefined) label += " › " + sub.exercises[exIdx].name;
+  }
   crumbsEl.innerHTML = `<button class="back">← 뒤로</button><span class="path">${label}</span>`;
   crumbsEl.querySelector(".back").onclick = () => { path.pop(); render(); };
 }
@@ -553,9 +1210,13 @@ function renderCrumbs() {
 function render() {
   renderCrumbs();
   if (mode === "nutrition") return renderNutrition();
+  if (mode === "physique") {
+    if (path.length === 0) return renderPhysiqueList();
+    return renderPhysiqueDetail();
+  }
   if (path.length === 0) return renderGroups();
-  if (path.length === 1) return renderSubparts();
-  if (path.length === 2) return renderExercises();
+  if (path.length === 1) return renderGroupHome();
+  if (path.length === 2) return isGoalPath() ? renderGoalDetail() : renderExercises();
   if (path.length === 3) return renderDetail();
 }
 
@@ -574,19 +1235,105 @@ function renderGroups() {
   });
 }
 
-function renderSubparts() {
+function renderGroupHome() {
   const group = DB[path[0]];
-  const html = Object.entries(group.subparts).map(([key, s]) => {
+  const goals = GOALS[path[0]] || [];
+  const subHtml = Object.entries(group.subparts).map(([key, s]) => {
     return `<button class="tile" data-key="${key}">
       <span class="emoji">${group.emoji}</span>
       <span class="name">${s.name}</span>
       <span class="sub">운동 ${s.exercises.length}개</span>
     </button>`;
   }).join("");
-  viewEl.innerHTML = `<div class="grid">${html}</div>`;
-  viewEl.querySelectorAll(".tile").forEach(el => {
-    el.onclick = () => { path = [path[0], el.dataset.key]; render(); };
+  const goalHtml = goals.length === 0
+    ? '<div class="empty">이 부위는 아직 목표별 추천이 없음</div>'
+    : goals.map(g => `<button class="goal-card" data-goal="${g.id}">
+        <span class="goal-title">${g.title}</span>
+        <span class="goal-sub">${g.focus.join(" · ")}</span>
+      </button>`).join("");
+
+  viewEl.innerHTML = `
+    <div class="subtabs">
+      <button class="subtab ${workoutView === "exercise" ? "active" : ""}" data-view="exercise">운동별</button>
+      <button class="subtab ${workoutView === "goal" ? "active" : ""}" data-view="goal">목표별 추천</button>
+    </div>
+    ${workoutView === "exercise" ? `<div class="grid">${subHtml}</div>` : `<div class="list">${goalHtml}</div>`}
+  `;
+
+  viewEl.querySelectorAll(".subtab").forEach(el => {
+    el.onclick = () => { workoutView = el.dataset.view; render(); };
   });
+  if (workoutView === "exercise") {
+    viewEl.querySelectorAll(".tile").forEach(el => {
+      el.onclick = () => { path = [path[0], el.dataset.key]; render(); };
+    });
+  } else {
+    viewEl.querySelectorAll(".goal-card").forEach(el => {
+      el.onclick = () => { path = [path[0], "goal:" + el.dataset.goal]; render(); };
+    });
+  }
+}
+
+/* 별점 문자열 (우선순위) */
+function starStr(n) { return "★".repeat(n) + "☆".repeat(5 - n); }
+
+/* 추천 운동 리스트 HTML (showGroup: 체형 목표에서 부위 라벨 표시) */
+function exRecList(exs, showGroup) {
+  return exs.map(e => `
+    <div class="ex-rec">
+      <div class="ex-rec-head">
+        <span class="ex-name">${e.name}${showGroup && e.group ? ` <span class="ex-group">${e.group}</span>` : ""}</span>
+        <span class="stars">${starStr(e.stars)}</span>
+      </div>
+      <div class="badges">
+        <span class="badge">${e.level}</span>
+        <span class="badge">${e.gear}</span>
+        ${e.beginner ? '<span class="badge beg">초보자 추천</span>' : ""}
+      </div>
+    </div>`).join("");
+}
+
+function renderGoalDetail() {
+  const goals = GOALS[path[0]] || [];
+  const g = goals.find(x => x.id === path[1].slice(5));
+  if (!g) { path.pop(); return render(); }
+  viewEl.innerHTML = `
+    <div class="detail-head"><h2>${g.title}</h2></div>
+    <div class="panel"><h3>목표 설명</h3><p class="goal-desc">${g.desc}</p></div>
+    <div class="panel"><h3>집중 근육</h3><div class="chips">${g.focus.map(m => `<span class="chip">${m}</span>`).join("")}</div></div>
+    <div class="panel"><h3>왜 효과적인가</h3><p class="goal-desc">${g.why}</p></div>
+    <div class="panel"><h3>추천 운동 (우선순위순)</h3>${exRecList(g.exercises, false)}</div>
+    <div class="panel"><h3>운동 팁</h3><ul class="tip-list">${g.tips.map(t => `<li>${t}</li>`).join("")}</ul></div>
+    <div class="panel"><h3>자주 하는 실수</h3><ul class="mistake-list">${g.mistakes.map(t => `<li>${t}</li>`).join("")}</ul></div>
+  `;
+}
+
+function renderPhysiqueList() {
+  const html = PHYSIQUE.map(p => `
+    <button class="goal-card physique" data-id="${p.id}">
+      <span class="goal-emoji">${p.emoji}</span>
+      <span class="goal-title">${p.title}</span>
+      <span class="goal-sub">${p.muscles.join(" · ")}</span>
+    </button>`).join("");
+  viewEl.innerHTML = `
+    <div class="physique-intro">원하는 몸의 형태를 고르면, 그에 필요한 근육과 여러 부위 운동을 묶어서 추천해줘요.</div>
+    <div class="list">${html}</div>`;
+  viewEl.querySelectorAll(".goal-card").forEach(el => {
+    el.onclick = () => { path = [el.dataset.id]; render(); };
+  });
+}
+
+function renderPhysiqueDetail() {
+  const p = PHYSIQUE.find(x => x.id === path[0]);
+  if (!p) { path.pop(); return render(); }
+  viewEl.innerHTML = `
+    <div class="detail-head"><h2>${p.emoji} ${p.title}</h2></div>
+    <div class="panel"><h3>목표 설명</h3><p class="goal-desc">${p.desc}</p></div>
+    <div class="panel"><h3>필요한 근육</h3><div class="chips">${p.muscles.map(m => `<span class="chip">${m}</span>`).join("")}</div></div>
+    <div class="panel"><h3>추천 운동 (부위별 · 우선순위순)</h3>${exRecList(p.exercises, true)}</div>
+    <div class="panel"><h3>운동 팁</h3><ul class="tip-list">${p.tips.map(t => `<li>${t}</li>`).join("")}</ul></div>
+    <div class="panel"><h3>자주 하는 실수</h3><ul class="mistake-list">${p.mistakes.map(t => `<li>${t}</li>`).join("")}</ul></div>
+  `;
 }
 
 function renderExercises() {
