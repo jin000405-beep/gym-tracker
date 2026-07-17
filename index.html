@@ -110,6 +110,72 @@
   .ex-rec:hover { background: var(--surface-2); }
   .ex-rec:active { transform: scale(0.99); }
   .badge.log { color: var(--accent); border-color: rgba(255,95,58,0.4); background: var(--accent-dim); font-weight: 600; }
+
+  /* ===== 루틴 코치 ===== */
+  .h3-sub { text-transform: none; letter-spacing: 0; color: var(--text-dim); font-weight: 500; font-size: 11px; margin-left: 6px; }
+
+  .routine-days { display: flex; flex-direction: column; gap: 10px; }
+  .day-row { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .day-row.rest { opacity: 0.7; }
+  .day-head { display: flex; align-items: center; gap: 10px; }
+  .day-ko { font-weight: 700; font-size: 15px; width: 20px; color: var(--accent); }
+  .day-label { flex: 1; font-size: 14px; }
+  .day-rest { background: transparent; border: 1px solid var(--border); color: var(--text-dim); border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  .day-rest.on { color: var(--good); border-color: rgba(61,220,132,0.5); background: var(--good-dim); }
+  .target-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tchip { background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; cursor: pointer; }
+  .tchip.on { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); font-weight: 600; }
+  .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  .chip-btn.sm { padding: 4px 9px; font-size: 11.5px; }
+  .chip-btn.on { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+  .chip-btn.danger { color: #e06a6a; border-color: rgba(224,106,106,0.4); }
+  .sample-load { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+
+  .routine-select { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 9px 10px; font-size: 14px; width: 100%; }
+
+  .score-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .score-num { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+  .score-num span { font-size: 16px; font-weight: 600; margin-left: 3px; }
+  .score-bd { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--text-dim); flex: 1; min-width: 130px; }
+  .score-bd div { display: flex; justify-content: space-between; }
+  .score-bd b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .ana-block { margin-top: 12px; }
+  .ana-block h4 { margin: 0 0 6px; font-size: 12.5px; }
+  .ana-block ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+  .ana-block li { font-size: 13.5px; line-height: 1.5; }
+  .ana-block.good h4 { color: var(--good); }
+  .ana-block.good li::marker { color: var(--good); }
+  .ana-block.warn h4 { color: #e0b84a; }
+  .ana-block.warn li::marker { color: #e0b84a; }
+  .ana-block.rec h4 { color: var(--accent); }
+  .ana-block.rec li::marker { color: var(--accent); }
+
+  .bal-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .bal-row:last-child { border-bottom: none; }
+  .bal-name { flex: 1; font-size: 13.5px; }
+  .bal-stars { color: var(--good); font-size: 13px; letter-spacing: 1px; }
+  .bal-stars.low { color: #e0b84a; }
+  .bal-sets { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; min-width: 58px; text-align: right; }
+
+  .prog-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .prog-head b { color: var(--accent); font-size: 20px; font-variant-numeric: tabular-nums; }
+
+  .dist-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .dist-controls .routine-select { width: auto; flex: 1; min-width: 120px; }
+  .dist-days { display: flex; gap: 5px; align-items: center; font-size: 12.5px; color: var(--text-dim); }
+  .ratio-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .ratio-row { display: flex; align-items: center; gap: 10px; }
+  .ratio-name { flex: 1; font-size: 13.5px; }
+  .ratio-ctl { display: flex; align-items: center; gap: 8px; }
+  .ratio-btn { width: 28px; height: 28px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 16px; cursor: pointer; line-height: 1; }
+  .ratio-val { font-size: 13px; font-variant-numeric: tabular-nums; min-width: 42px; text-align: center; color: var(--accent); font-weight: 600; }
+  .dist-day { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .dist-day-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .dist-exs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dist-ex { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; cursor: pointer; }
+  .dist-ex:hover { border-color: rgba(255,95,58,0.5); color: var(--accent); }
   .ex-rec-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .ex-name { font-size: 14.5px; font-weight: 600; }
   .ex-group { font-size: 11.5px; color: var(--text-dim); font-weight: 500; }
@@ -332,6 +398,7 @@
 
     <div class="tabs" id="tabs">
       <button class="tab-btn active" data-mode="workout">운동</button>
+      <button class="tab-btn" data-mode="routine">루틴</button>
       <button class="tab-btn" data-mode="physique">체형 목표</button>
       <button class="tab-btn" data-mode="nutrition">영양</button>
     </div>
@@ -1174,13 +1241,339 @@ const PHYSIQUE = [
   },
 ];
 
+/* ================= 루틴 코치 엔진 (규칙 기반) =================
+   설계 원칙: 분석은 순수 함수(Coach.*)로 분리 — 입력(루틴/기록/목표)만 받아 결과를 계산.
+   나중에 이 함수들을 AI API 호출로 교체/보강하기 쉽도록 UI와 완전히 분리해둠. */
+
+const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const DAY_KO = { mon: "월", tue: "화", wed: "수", thu: "목", fri: "금", sat: "토", sun: "일" };
+
+/* 하루에 배치할 수 있는 스케줄 단위 (팔은 이두/삼두로도 쪼갤 수 있게) */
+const SCHED_TARGETS = [
+  { key: "chest", name: "가슴", group: "chest", subs: null },
+  { key: "back", name: "등", group: "back", subs: null },
+  { key: "shoulder", name: "어깨", group: "shoulder", subs: null },
+  { key: "biceps", name: "이두", group: "arm", subs: ["bicepsLong", "bicepsShort", "brachialis"] },
+  { key: "triceps", name: "삼두", group: "arm", subs: ["tricepsLong", "tricepsLateral", "tricepsMedial"] },
+  { key: "arm", name: "팔 전체", group: "arm", subs: null },
+  { key: "leg", name: "하체", group: "leg", subs: null },
+  { key: "core", name: "복근", group: "core", subs: null },
+];
+const SCHED_PRESETS = {
+  Push: ["chest", "shoulder", "triceps"],
+  Pull: ["back", "biceps"],
+  Legs: ["leg"],
+  상체: ["chest", "back", "shoulder", "arm"],
+  전신: ["chest", "back", "shoulder", "leg"],
+};
+const SAMPLE_ROUTINES = {
+  "브로 스플릿": { mon: ["chest", "triceps"], tue: ["back", "biceps"], wed: [], thu: ["shoulder"], fri: ["leg"], sat: ["arm"], sun: [] },
+  "PPL": { mon: ["chest", "shoulder", "triceps"], tue: ["back", "biceps"], wed: ["leg"], thu: ["chest", "shoulder", "triceps"], fri: ["back", "biceps"], sat: ["leg"], sun: [] },
+  "상하체 분할": { mon: ["chest", "back", "shoulder", "arm"], tue: ["leg", "core"], wed: [], thu: ["chest", "back", "shoulder", "arm"], fri: ["leg", "core"], sat: [], sun: [] },
+};
+
+/* 근육 밸런스 단위 — DB 세부부위를 의미있는 단위로 묶고, 성장에 필요한 주당 목표 세트 지정 */
+const BALANCE_MUSCLES = [
+  { key: "chest", name: "가슴", subs: [["chest", "upper"], ["chest", "mid"], ["chest", "lower"]], target: 12 },
+  { key: "lat", name: "광배(등 너비)", subs: [["back", "lat"]], target: 10 },
+  { key: "backmid", name: "등 중앙(두께)", subs: [["back", "mid"]], target: 10 },
+  { key: "lowerback", name: "기립근·하부등", subs: [["back", "lower"]], target: 6 },
+  { key: "frontdelt", name: "전면 어깨", subs: [["shoulder", "front"]], target: 6 },
+  { key: "sidedelt", name: "측면 어깨", subs: [["shoulder", "side"]], target: 10 },
+  { key: "reardelt", name: "후면 어깨", subs: [["shoulder", "rear"]], target: 8 },
+  { key: "biceps", name: "이두", subs: [["arm", "bicepsLong"], ["arm", "bicepsShort"], ["arm", "brachialis"]], target: 8 },
+  { key: "triceps", name: "삼두", subs: [["arm", "tricepsLong"], ["arm", "tricepsLateral"], ["arm", "tricepsMedial"]], target: 8 },
+  { key: "forearm", name: "전완", subs: [["arm", "forearm"]], target: 5 },
+  { key: "quad", name: "대퇴사두", subs: [["leg", "quad"]], target: 10 },
+  { key: "ham", name: "햄스트링", subs: [["leg", "ham"]], target: 8 },
+  { key: "glute", name: "둔근", subs: [["leg", "glute"]], target: 8 },
+  { key: "calf", name: "종아리", subs: [["leg", "calfGastro"], ["leg", "calfSoleus"]], target: 8 },
+  { key: "abs", name: "복근", subs: [["core", "upper"], ["core", "lower"], ["core", "oblique"], ["core", "stability"]], target: 8 },
+];
+/* 부족한 근육에 추천할 대표 운동 */
+const MUSCLE_TOP_EX = {
+  chest: "인클라인 덤벨 프레스", lat: "랫풀다운", backmid: "체스트서포티드 로우", lowerback: "백 익스텐션",
+  frontdelt: "오버헤드 프레스", sidedelt: "사이드 레터럴 레이즈", reardelt: "페이스풀",
+  biceps: "덤벨 컬", triceps: "케이블 푸시다운", forearm: "해머 컬",
+  quad: "레그 프레스", ham: "루마니안 데드리프트", glute: "힙 쓰러스트", calf: "스탠딩 카프 레이즈", abs: "행잉 레그 레이즈",
+};
+/* 장기 수행 시 부담을 줄이거나 자극을 바꾸는 대체 운동 제안 */
+const EX_SWAP = {
+  "벤트오버 바벨 로우": "체스트서포티드 로우로 바꾸면 허리 부담을 줄일 수 있어요",
+  "데드리프트": "루마니안 데드리프트를 병행하면 햄스트링을 더 집중할 수 있어요",
+  "바벨 컬": "인클라인 덤벨 컬로 바꾸면 장두(피크)를 더 자극해요",
+  "플랫 바벨 벤치프레스": "인클라인 프레스를 섞으면 윗가슴 균형에 좋아요",
+  "스쿼트": "핵 스쿼트나 레그 프레스를 섞으면 무릎 부담을 분산할 수 있어요",
+};
+
+/* 운동명 → 해부학적 위치(부위/세부부위) 색인 */
+const EX_INDEX = (() => {
+  const idx = {};
+  for (const gk in DB) for (const sk in DB[gk].subparts)
+    DB[gk].subparts[sk].exercises.forEach(e => { if (!idx[e.name]) idx[e.name] = { groupKey: gk, subKey: sk }; });
+  return idx;
+})();
+function locateExercise(name, preferGroup) {
+  if (preferGroup && DB[preferGroup]) {
+    for (const sk in DB[preferGroup].subparts)
+      if (DB[preferGroup].subparts[sk].exercises.some(e => e.name === name)) return { groupKey: preferGroup, subKey: sk };
+  }
+  return EX_INDEX[name] || null;
+}
+const SUB_TO_BALANCE = {};
+BALANCE_MUSCLES.forEach(m => m.subs.forEach(([g, s]) => { SUB_TO_BALANCE[g + "/" + s] = m.key; }));
+
+function daysAgoStr(n) { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); }
+function starStr5(n) { n = Math.max(0, Math.min(5, n)); return "★".repeat(n) + "☆".repeat(5 - n); }
+
+const Coach = {
+  /* 최근 7일 실제 기록 → 근육별 세트 수 (기록 1건 = 1세트) */
+  weeklySetsByBalance(log) {
+    const since = daysAgoStr(6);
+    const counts = {}; BALANCE_MUSCLES.forEach(m => counts[m.key] = 0);
+    log.forEach(r => {
+      if (r.date < since) return;
+      let gk = r.groupKey, sk = r.subKey;
+      if (!gk || !sk) { const loc = locateExercise(r.exercise); if (loc) { gk = loc.groupKey; sk = loc.subKey; } }
+      const bk = SUB_TO_BALANCE[gk + "/" + sk];
+      if (bk) counts[bk] += 1;
+    });
+    return counts;
+  },
+
+  /* 스케줄 단위가 자극하는 밸런스 근육 키 목록 */
+  balanceKeysForTarget(tKey) {
+    const t = SCHED_TARGETS.find(x => x.key === tKey); if (!t) return [];
+    const keys = new Set();
+    BALANCE_MUSCLES.forEach(m => m.subs.forEach(([mg, ms]) => {
+      if (mg === t.group && (!t.subs || t.subs.includes(ms))) keys.add(m.key);
+    }));
+    return [...keys];
+  },
+
+  /* 계획(루틴)상 근육별 주당 훈련 빈도 */
+  planFreqByBalance(routine) {
+    const freq = {}; BALANCE_MUSCLES.forEach(m => freq[m.key] = 0);
+    DAYS.forEach(d => {
+      const day = routine.days[d]; if (!day || day.rest || !day.targets || !day.targets.length) return;
+      const trained = new Set();
+      day.targets.forEach(tk => this.balanceKeysForTarget(tk).forEach(bk => trained.add(bk)));
+      trained.forEach(bk => freq[bk] += 1);
+    });
+    return freq;
+  },
+
+  /* 큰 근육(회복 48h+ 필요)별 훈련 요일 인덱스 → 회복 분석용.
+     이두·삼두·복근 같은 작은 근육은 회복이 빨라 연속 배치를 감점하지 않음 */
+  regionTrainingDays(routine) {
+    const REGION_OF = { chest: ["chest"], back: ["back"], shoulder: ["shoulder"], leg: ["leg"], arm: [] };
+    const map = {}; // region -> [dayIdx]
+    DAYS.forEach((d, i) => {
+      const day = routine.days[d]; if (!day || day.rest || !day.targets) return;
+      const regions = new Set();
+      day.targets.forEach(tk => (REGION_OF[tk] || []).forEach(r => regions.add(r)));
+      regions.forEach(r => { (map[r] = map[r] || []).push(i); });
+    });
+    return map;
+  },
+
+  /* 루틴 종합 분석 → 점수 + 좋은 점/개선점/추천 */
+  analyzeRoutine(routine, log, goalId) {
+    const trainingDays = DAYS.filter(d => { const x = routine.days[d]; return x && !x.rest && x.targets && x.targets.length; });
+    const nDays = trainingDays.length;
+    const freq = this.planFreqByBalance(routine);
+    const goods = [], improvements = [], recommendations = [];
+
+    // 1) 빈도 (0~25)
+    const freqTable = { 0: 0, 1: 8, 2: 15, 3: 22, 4: 25, 5: 25, 6: 20, 7: 12 };
+    const freqScore = freqTable[nDays] ?? 12;
+    if (nDays >= 3 && nDays <= 5) goods.push(`주 ${nDays}회 훈련 빈도가 적절합니다.`);
+    else if (nDays <= 2) improvements.push(`훈련 빈도가 주 ${nDays}회로 낮습니다 — 주 3~5회를 권장해요.`);
+    else if (nDays >= 6) improvements.push(`주 ${nDays}회로 회복이 부족할 수 있어요 — 휴식일을 늘려보세요.`);
+
+    // 2) 볼륨 (0~25): 주요 근육이 주 2회 이상 훈련되는 비율
+    const majors = ["chest", "lat", "backmid", "sidedelt", "quad", "ham"];
+    let volAcc = 0;
+    majors.forEach(k => volAcc += Math.min(freq[k], 2) / 2);
+    const volumeScore = Math.round((volAcc / majors.length) * 25);
+    const under2 = majors.filter(k => freq[k] < 2);
+    if (under2.length === 0) goods.push("주요 근육이 모두 주 2회 이상 훈련되어 성장에 유리합니다.");
+
+    // 3) 회복 (0~20): 큰 근육 연속일 배치 감점
+    let recoveryScore = 20; const gtd = this.regionTrainingDays(routine);
+    let recoveryIssue = false;
+    Object.entries(gtd).forEach(([g, arr]) => {
+      arr.sort((a, b) => a - b);
+      for (let i = 1; i < arr.length; i++) if (arr[i] - arr[i - 1] === 1) { recoveryScore -= 5; recoveryIssue = true; }
+    });
+    recoveryScore = Math.max(0, recoveryScore);
+    if (!recoveryIssue && nDays > 0) goods.push("같은 부위를 연달아 훈련하지 않아 회복 배치가 좋습니다.");
+    else if (recoveryIssue) improvements.push("같은 부위가 이틀 연속 배치되어 회복이 부족해요 — 하루 이상 간격을 두세요.");
+
+    // 4) 밸런스 (0~20): 상체/하체 + 밀기/당기기
+    const pushDays = trainingDays.filter(d => routine.days[d].targets.some(t => ["chest", "shoulder", "triceps"].includes(t))).length;
+    const pullDays = trainingDays.filter(d => routine.days[d].targets.some(t => ["back", "biceps"].includes(t))).length;
+    const legDays = trainingDays.filter(d => routine.days[d].targets.includes("leg")).length;
+    let balanceScore = 20;
+    if (nDays > 0) {
+      const ppDiff = Math.abs(pushDays - pullDays); balanceScore -= Math.min(8, ppDiff * 4);
+      if (legDays === 0) { balanceScore -= 8; improvements.push("하체 운동이 없어요 — 주 1~2회 하체를 추가하면 전신 균형에 좋아요."); }
+      else if (pushDays > 0 && pullDays > 0 && ppDiff <= 1) goods.push("밀기·당기기, 상·하체 균형이 좋습니다.");
+    }
+    balanceScore = Math.max(0, balanceScore);
+
+    // 5) 목표 적합도 (0~10)
+    let goalScore = 10;
+    if (goalId) {
+      const gm = this.goalMuscles(goalId);
+      if (gm.length) {
+        const covered = gm.filter(k => freq[k] >= 2).length;
+        goalScore = Math.round((covered / gm.length) * 10);
+        const missing = gm.filter(k => freq[k] < 2);
+        if (missing.length === 0) goods.push("설정한 체형 목표의 핵심 근육이 충분히 배치되어 있어요.");
+        else missing.forEach(k => {
+          const m = BALANCE_MUSCLES.find(x => x.key === k);
+          improvements.push(`목표 달성을 위해 '${m.name}' 훈련을 주 2회 이상으로 늘려보세요.`);
+        });
+      }
+    } else {
+      goalScore = Math.round(balanceScore / 20 * 10);
+    }
+
+    // 부족 근육 추천 (주 1회 미만인 주요 근육)
+    const wanted = ["chest", "lat", "backmid", "sidedelt", "reardelt", "quad", "ham", "glute"];
+    wanted.filter(k => freq[k] < 1).forEach(k => {
+      const m = BALANCE_MUSCLES.find(x => x.key === k);
+      recommendations.push(`${m.name}: '${MUSCLE_TOP_EX[k]}' 추가`);
+    });
+    // 주 1회만인 근육은 세트 보강 추천
+    wanted.filter(k => freq[k] === 1).slice(0, 2).forEach(k => {
+      const m = BALANCE_MUSCLES.find(x => x.key === k);
+      recommendations.push(`${m.name} 훈련일을 하나 더 추가하면 성장에 유리해요`);
+    });
+
+    const score = Math.max(0, Math.min(100, freqScore + volumeScore + recoveryScore + balanceScore + goalScore));
+    return {
+      score,
+      breakdown: { 빈도: freqScore + "/25", 볼륨: volumeScore + "/25", 회복: recoveryScore + "/20", 밸런스: balanceScore + "/20", 목표적합: goalScore + "/10" },
+      goods, improvements, recommendations,
+    };
+  },
+
+  /* 근육 밸런스 (최근 7일 기록 기준) */
+  balance(log) {
+    const counts = this.weeklySetsByBalance(log);
+    return BALANCE_MUSCLES.map(m => {
+      const sets = counts[m.key];
+      const ratio = sets / m.target;
+      const stars = sets <= 0 ? 0 : Math.max(1, Math.min(5, Math.ceil(ratio * 5)));
+      return { key: m.key, name: m.name, sets, target: m.target, stars };
+    });
+  },
+
+  /* 체형 목표의 핵심 근육 = 추천 운동들이 자극하는 밸런스 근육 집합 */
+  goalMuscles(goalId) {
+    const p = PHYSIQUE.find(x => x.id === goalId); if (!p) return [];
+    const keys = new Set();
+    p.exercises.forEach(e => {
+      const loc = locateExercise(e.name);
+      if (loc) { const bk = SUB_TO_BALANCE[loc.groupKey + "/" + loc.subKey]; if (bk) keys.add(bk); }
+    });
+    return [...keys];
+  },
+
+  /* 체형 목표 진행률 (최근 7일 기록이 목표 근육 세트 목표를 얼마나 채웠나) */
+  goalProgress(goalId, log) {
+    const p = PHYSIQUE.find(x => x.id === goalId); if (!p) return null;
+    const counts = this.weeklySetsByBalance(log);
+    const keys = this.goalMuscles(goalId);
+    const muscles = keys.map(k => {
+      const m = BALANCE_MUSCLES.find(x => x.key === k);
+      const sets = counts[k];
+      const ratio = Math.min(1, sets / m.target);
+      return { key: k, name: m.name, sets, target: m.target, ratio, stars: sets <= 0 ? 0 : Math.max(1, Math.min(5, Math.ceil((sets / m.target) * 5))) };
+    });
+    const pct = muscles.length ? Math.round(muscles.reduce((s, x) => s + x.ratio, 0) / muscles.length * 100) : 0;
+    const weakest = muscles.slice().sort((a, b) => a.ratio - b.ratio)[0];
+    const rec = weakest && weakest.ratio < 1
+      ? `'${weakest.name}' 운동을 조금 더 추가하면 목표에 더 가까워져요.`
+      : "목표 근육이 골고루 훈련되고 있어요. 이대로 유지하세요!";
+    return { title: p.title, emoji: p.emoji, pct, muscles, rec };
+  },
+
+  /* 운동 기록 기반 추천 (#4) — 진행 규칙 + 대체 운동 */
+  exerciseRec(name, log) {
+    const recs = [];
+    const mine = log.filter(r => r.exercise === name);
+    if (mine.length) {
+      // 날짜별 세션 → 각 세션의 대표(최고 무게, 그 무게에서의 최대 반복)
+      const byDate = {};
+      mine.forEach(r => { (byDate[r.date] = byDate[r.date] || []).push(r); });
+      const sessions = Object.keys(byDate).sort((a, b) => b.localeCompare(a)).slice(0, 3).map(date => {
+        const sets = byDate[date];
+        const topW = Math.max(...sets.map(s => s.weight));
+        const reps = Math.max(...sets.filter(s => s.weight === topW).map(s => s.reps));
+        return { date, topW, reps, count: sets.length };
+      });
+      const cur = sessions[0];
+      const stalled = sessions.length >= 3 && sessions.every(s => s.topW === cur.topW && s.reps === cur.reps);
+      if (stalled) {
+        recs.push(`${cur.topW}kg에서 정체 중 — 반복수를 늘리거나 그립·각도를 바꿔 자극을 변경해보세요.`);
+      } else if (cur.reps >= 10) {
+        const next = Math.round((cur.topW * 1.05) * 2) / 2;
+        recs.push(`최근 ${cur.topW}kg×${cur.reps}회 — 다음엔 ${next}kg에 도전해보세요.`);
+      } else if (sessions.length >= 2 && cur.reps < sessions[1].reps && cur.topW === sessions[1].topW) {
+        recs.push(`반복수가 줄었어요 — 무게를 유지하며 반복수 회복과 자세에 집중하세요.`);
+      } else {
+        recs.push(`${cur.topW}kg 유지하며 반복수를 ${cur.reps}→${cur.reps + 2}회로 늘려보세요.`);
+      }
+      if (mine.length >= 6 && EX_SWAP[name]) recs.push(EX_SWAP[name]);
+    } else if (EX_SWAP[name]) {
+      recs.push(EX_SWAP[name]);
+    }
+    return recs;
+  },
+
+  /* 운동 비율 자동 분배 (#2/#3): 부위 + 주당 일수 + 세부부위 가중치 → 요일별 운동 구성 */
+  autoDistribute(groupKey, nDays, ratios) {
+    const subs = Object.entries(DB[groupKey].subparts).map(([k, v]) => ({ key: k, name: v.name, exercises: v.exercises.map(e => e.name), w: ratios[k] ?? 0 }));
+    const active = subs.filter(s => s.w > 0);
+    const pool = active.length ? active : subs.map(s => ({ ...s, w: 1 }));
+    // 요일별 테마 배정 (가중치 큰 세부부위가 더 많은 날 차지) — 최대 잉여법
+    const totalW = pool.reduce((s, x) => s + x.w, 0);
+    const alloc = pool.map(s => ({ ...s, exact: (s.w / totalW) * nDays, days: 0 }));
+    alloc.forEach(a => a.days = Math.floor(a.exact));
+    let left = nDays - alloc.reduce((s, x) => s + x.days, 0);
+    // 남은 일수는 잉여가 큰 세부부위에 우선 배정
+    const byRemainder = alloc.slice().sort((a, b) => (b.exact - b.days) - (a.exact - a.days));
+    for (let i = 0; i < left; i++) byRemainder[i % byRemainder.length].days += 1;
+    // 각 날에 테마 세부부위 운동을 채우고, 약한 세부부위 보조 1개 추가.
+    // 가중치 높은 세부부위가 Day1부터 오도록 정렬 (예: 너비 70% → Day1 너비 중심)
+    const dayPlans = [];
+    const themeQueue = [];
+    alloc.slice().sort((a, b) => b.w - a.w).forEach(a => { for (let i = 0; i < a.days; i++) themeQueue.push(a); });
+    themeQueue.forEach((theme, di) => {
+      const main = theme.exercises.slice(0, 4);
+      // 보조: 가장 적게 다뤄지는 세부부위에서 1개
+      const others = pool.filter(s => s.key !== theme.key);
+      const accessory = others.length ? others.sort((a, b) => a.w - b.w)[0].exercises[0] : null;
+      const list = accessory && !main.includes(accessory) ? [...main, accessory] : main;
+      dayPlans.push({ theme: theme.name, exercises: list });
+    });
+    return dayPlans;
+  },
+};
+
 /* ---------- 상태 ---------- */
-let mode = "workout"; // "workout" | "physique" | "nutrition"
+let mode = "workout"; // "workout" | "physique" | "routine" | "nutrition"
 let workoutView = "exercise"; // 부위 안에서 "exercise"(운동별) | "goal"(목표별 추천)
 let path = []; // ["chest", "upper"] 처럼 쌓임
+let routineUI = { distGroup: "back", ratios: {} }; // 자동 루틴 구성 화면의 임시 상태
 const LOG_KEY = "gymTrackerLog";
 const PROTEIN_GOAL_KEY = "gymTrackerProteinGoal";
 const NUTRITION_LOG_KEY = "gymTrackerNutritionLog";
+const ROUTINE_KEY = "gymTrackerRoutine";
+const ACTIVE_GOAL_KEY = "gymTrackerActiveGoal";
 
 function loadLog() {
   try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; }
@@ -1199,6 +1592,18 @@ function loadNutritionLog() {
   catch { return []; }
 }
 function saveNutritionLog(log) { localStorage.setItem(NUTRITION_LOG_KEY, JSON.stringify(log)); }
+
+function loadRoutine() {
+  try {
+    const r = JSON.parse(localStorage.getItem(ROUTINE_KEY));
+    if (r && r.days) return r;
+  } catch {}
+  const days = {}; DAYS.forEach(d => days[d] = { rest: false, targets: [] });
+  return { type: "weekly", days };
+}
+function saveRoutine(r) { localStorage.setItem(ROUTINE_KEY, JSON.stringify(r)); }
+function loadActiveGoal() { return localStorage.getItem(ACTIVE_GOAL_KEY) || ""; }
+function saveActiveGoal(id) { localStorage.setItem(ACTIVE_GOAL_KEY, id || ""); }
 
 /* ---------- 렌더링 ---------- */
 const viewEl = document.getElementById("view");
@@ -1265,6 +1670,7 @@ function crumbsBar(label) {
 function render() {
   renderCrumbs();
   if (mode === "nutrition") return renderNutrition();
+  if (mode === "routine") return renderRoutine();
   if (mode === "physique") {
     if (path.length === 0) return renderPhysiqueList();
     if (path.length === 1) return renderPhysiqueDetail();
@@ -1411,6 +1817,230 @@ function renderPhysiqueDetail() {
   });
 }
 
+/* ================= 루틴 코치 화면 ================= */
+function renderRoutine() {
+  const routine = loadRoutine();
+  const log = loadLog();
+  const activeGoal = loadActiveGoal();
+  const analysis = Coach.analyzeRoutine(routine, log, activeGoal);
+  const balance = Coach.balance(log);
+  const progress = activeGoal ? Coach.goalProgress(activeGoal, log) : null;
+  const hasLog = log.length > 0;
+
+  const scoreColor = analysis.score >= 80 ? "var(--good)" : analysis.score >= 60 ? "var(--accent)" : "#e0b84a";
+
+  viewEl.innerHTML = `
+    <!-- 주간 루틴 편집 -->
+    <div class="panel">
+      <h3>주간 루틴</h3>
+      <div class="routine-days">
+        ${DAYS.map(d => renderDayRow(routine, d)).join("")}
+      </div>
+      <div class="sample-load">
+        <span class="food-hint">예시 불러오기:</span>
+        ${Object.keys(SAMPLE_ROUTINES).map(n => `<button class="chip-btn" data-sample="${n}">${n}</button>`).join("")}
+        <button class="chip-btn danger" data-clear="1">전체 비우기</button>
+      </div>
+    </div>
+
+    <!-- 활성 체형 목표 -->
+    <div class="panel">
+      <h3>연결된 체형 목표</h3>
+      <div class="goal-row">
+        <select id="activeGoalSel" class="routine-select">
+          <option value="">선택 안 함</option>
+          ${PHYSIQUE.map(p => `<option value="${p.id}" ${p.id === activeGoal ? "selected" : ""}>${p.emoji} ${p.title}</option>`).join("")}
+        </select>
+      </div>
+      <div class="food-hint" style="margin-top:8px">목표를 연결하면 루틴 점수와 진행률에 반영돼요.</div>
+    </div>
+
+    <!-- 루틴 점수 -->
+    <div class="panel">
+      <h3>루틴 점수</h3>
+      <div class="score-wrap">
+        <div class="score-num" style="color:${scoreColor}">${analysis.score}<span>점</span></div>
+        <div class="score-bd">${Object.entries(analysis.breakdown).map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>
+      </div>
+      ${analysis.goods.length ? `<div class="ana-block good"><h4>좋은 점</h4><ul>${analysis.goods.map(t => `<li>${t}</li>`).join("")}</ul></div>` : ""}
+      ${analysis.improvements.length ? `<div class="ana-block warn"><h4>개선하면 좋은 점</h4><ul>${analysis.improvements.map(t => `<li>${t}</li>`).join("")}</ul></div>` : ""}
+      ${analysis.recommendations.length ? `<div class="ana-block rec"><h4>추천</h4><ul>${analysis.recommendations.map(t => `<li>${t}</li>`).join("")}</ul></div>` : ""}
+    </div>
+
+    <!-- 근육 밸런스 -->
+    <div class="panel">
+      <h3>근육 밸런스 <span class="h3-sub">최근 7일 기록 기준</span></h3>
+      ${hasLog ? balance.map(m => `
+        <div class="bal-row">
+          <span class="bal-name">${m.name}</span>
+          <span class="bal-stars ${m.stars <= 2 ? "low" : ""}">${starStr5(m.stars)}</span>
+          <span class="bal-sets">${m.sets}/${m.target}세트</span>
+        </div>`).join("") : '<div class="empty">아직 기록이 없어요 — 운동을 기록하면 부위별 밸런스가 표시돼요.</div>'}
+      ${hasLog ? renderBalanceRecs(balance) : ""}
+    </div>
+
+    <!-- 체형 목표 진행률 -->
+    ${progress ? `
+    <div class="panel">
+      <h3>체형 목표 진행률</h3>
+      <div class="prog-head"><span>${progress.emoji} ${progress.title}</span><b>${progress.pct}%</b></div>
+      <div class="progress-bar"><div class="fill ${progress.pct >= 100 ? "over" : ""}" style="width:${Math.min(100, progress.pct)}%"></div></div>
+      <div style="margin-top:12px">
+        ${progress.muscles.map(m => `<div class="bal-row"><span class="bal-name">${m.name}</span><span class="bal-stars ${m.stars <= 2 ? "low" : ""}">${starStr5(m.stars)}</span><span class="bal-sets">${m.sets}/${m.target}세트</span></div>`).join("")}
+      </div>
+      <div class="ana-block rec" style="margin-top:12px"><ul><li>${progress.rec}</li></ul></div>
+    </div>` : ""}
+
+    <!-- 자동 루틴 구성 (운동 비율 분배) -->
+    <div class="panel">
+      <h3>자동 루틴 구성 <span class="h3-sub">운동 비율 분배</span></h3>
+      ${renderDistributor()}
+    </div>
+  `;
+
+  wireRoutine(routine);
+}
+
+function renderDayRow(routine, d) {
+  const day = routine.days[d];
+  const label = day.rest ? "휴식" : (day.targets.length ? day.targets.map(tk => SCHED_TARGETS.find(t => t.key === tk)?.name).filter(Boolean).join(" + ") : "운동 없음");
+  return `
+    <div class="day-row ${day.rest ? "rest" : ""}" data-day="${d}">
+      <div class="day-head">
+        <span class="day-ko">${DAY_KO[d]}</span>
+        <span class="day-label">${label}</span>
+        <button class="day-rest ${day.rest ? "on" : ""}" data-restday="${d}">휴식</button>
+      </div>
+      ${day.rest ? "" : `<div class="target-chips">
+        ${SCHED_TARGETS.map(t => `<button class="tchip ${day.targets.includes(t.key) ? "on" : ""}" data-day="${d}" data-target="${t.key}">${t.name}</button>`).join("")}
+      </div>
+      <div class="preset-chips">${Object.keys(SCHED_PRESETS).map(p => `<button class="chip-btn sm" data-day="${d}" data-preset="${p}">${p}</button>`).join("")}</div>`}
+    </div>`;
+}
+
+function renderBalanceRecs(balance) {
+  const weak = balance.filter(m => m.stars > 0 && m.stars <= 2).slice(0, 3);
+  const zero = balance.filter(m => m.sets === 0);
+  const recs = [];
+  weak.forEach(m => recs.push(`${m.name} 운동을 2~3세트 늘려보세요.`));
+  if (zero.length) recs.push(`최근 안 한 부위: ${zero.map(m => m.name).join(", ")} — 루틴에 넣어보세요.`);
+  if (!recs.length) return `<div class="ana-block good" style="margin-top:10px"><ul><li>부위별 균형이 좋아요!</li></ul></div>`;
+  return `<div class="ana-block rec" style="margin-top:10px"><h4>추천</h4><ul>${recs.map(t => `<li>${t}</li>`).join("")}</ul></div>`;
+}
+
+function renderDistributor() {
+  const gk = routineUI.distGroup;
+  const group = DB[gk];
+  const subs = Object.entries(group.subparts);
+  // 저장된 가중치 없으면 균등
+  const ratios = routineUI.ratios[gk] || (() => { const r = {}; subs.forEach(([k]) => r[k] = 50); return r; })();
+  routineUI.ratios[gk] = ratios;
+  const total = subs.reduce((s, [k]) => s + (ratios[k] || 0), 0) || 1;
+  const nDays = routineUI.distDays || 2;
+  const plans = Coach.autoDistribute(gk, nDays, ratios);
+  return `
+    <div class="dist-controls">
+      <select id="distGroupSel" class="routine-select">
+        ${Object.entries(DB).map(([k, g]) => `<option value="${k}" ${k === gk ? "selected" : ""}>${g.name}</option>`).join("")}
+      </select>
+      <div class="dist-days">
+        <span>주</span>
+        ${[1, 2, 3].map(n => `<button class="chip-btn sm ${n === nDays ? "on" : ""}" data-distdays="${n}">${n}회</button>`).join("")}
+      </div>
+    </div>
+    <div class="ratio-list">
+      ${subs.map(([k, s]) => `
+        <div class="ratio-row">
+          <span class="ratio-name">${s.name}</span>
+          <div class="ratio-ctl">
+            <button class="ratio-btn" data-ratio="${k}" data-delta="-10">−</button>
+            <span class="ratio-val">${Math.round((ratios[k] || 0) / total * 100)}%</span>
+            <button class="ratio-btn" data-ratio="${k}" data-delta="10">+</button>
+          </div>
+        </div>`).join("")}
+    </div>
+    <div class="dist-result">
+      ${plans.map((p, i) => `
+        <div class="dist-day">
+          <div class="dist-day-title">${group.name} Day${i + 1} <span class="ex-group">${p.theme} 중심</span></div>
+          <div class="dist-exs">${p.exercises.map(n => `<span class="dist-ex" data-distex="${n}">${n}</span>`).join("")}</div>
+        </div>`).join("")}
+    </div>
+    <div class="food-hint" style="margin-top:10px">가중치를 조절하면 요일별 운동 구성이 자동으로 바뀌어요. 운동을 터치하면 세트 기록 화면으로 이동해요.</div>`;
+}
+
+function wireRoutine(routine) {
+  // 휴식 토글
+  viewEl.querySelectorAll("[data-restday]").forEach(el => {
+    el.onclick = (e) => {
+      e.stopPropagation();
+      const d = el.dataset.restday;
+      routine.days[d].rest = !routine.days[d].rest;
+      if (routine.days[d].rest) routine.days[d].targets = [];
+      saveRoutine(routine); renderRoutine();
+    };
+  });
+  // 타깃 토글
+  viewEl.querySelectorAll(".tchip").forEach(el => {
+    el.onclick = () => {
+      const d = el.dataset.day, t = el.dataset.target;
+      const arr = routine.days[d].targets;
+      const i = arr.indexOf(t);
+      if (i >= 0) arr.splice(i, 1); else arr.push(t);
+      saveRoutine(routine); renderRoutine();
+    };
+  });
+  // 프리셋
+  viewEl.querySelectorAll("[data-preset]").forEach(el => {
+    el.onclick = () => {
+      const d = el.dataset.day;
+      routine.days[d].rest = false;
+      routine.days[d].targets = [...SCHED_PRESETS[el.dataset.preset]];
+      saveRoutine(routine); renderRoutine();
+    };
+  });
+  // 샘플 불러오기 / 비우기
+  viewEl.querySelectorAll("[data-sample]").forEach(el => {
+    el.onclick = () => {
+      const s = SAMPLE_ROUTINES[el.dataset.sample];
+      DAYS.forEach(d => { routine.days[d] = { rest: !(s[d] && s[d].length), targets: s[d] ? [...s[d]] : [] }; });
+      saveRoutine(routine); renderRoutine();
+    };
+  });
+  const clearBtn = viewEl.querySelector("[data-clear]");
+  if (clearBtn) clearBtn.onclick = () => { DAYS.forEach(d => routine.days[d] = { rest: false, targets: [] }); saveRoutine(routine); renderRoutine(); };
+  // 활성 목표
+  const sel = document.getElementById("activeGoalSel");
+  if (sel) sel.onchange = () => { saveActiveGoal(sel.value); renderRoutine(); };
+  // 분배기: 부위 선택
+  const gsel = document.getElementById("distGroupSel");
+  if (gsel) gsel.onchange = () => { routineUI.distGroup = gsel.value; renderRoutine(); };
+  // 분배기: 주당 일수
+  viewEl.querySelectorAll("[data-distdays]").forEach(el => {
+    el.onclick = () => { routineUI.distDays = Number(el.dataset.distdays); renderRoutine(); };
+  });
+  // 분배기: 가중치 조절
+  viewEl.querySelectorAll("[data-ratio]").forEach(el => {
+    el.onclick = () => {
+      const gk = routineUI.distGroup, k = el.dataset.ratio, delta = Number(el.dataset.delta);
+      const r = routineUI.ratios[gk];
+      r[k] = Math.max(0, Math.min(100, (r[k] || 0) + delta));
+      renderRoutine();
+    };
+  });
+  // 분배 결과 운동 터치 → 세트 기록
+  viewEl.querySelectorAll("[data-distex]").forEach(el => {
+    el.onclick = () => {
+      const name = el.dataset.distex;
+      const loc = locateExercise(name, routineUI.distGroup);
+      mode = "workout";
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === "workout"));
+      if (loc) { workoutView = "exercise"; const idx = DB[loc.groupKey].subparts[loc.subKey].exercises.findIndex(e => e.name === name); path = [loc.groupKey, loc.subKey, idx]; }
+      render();
+    };
+  });
+}
+
 function renderExercises() {
   const sub = DB[path[0]].subparts[path[1]];
   const html = sub.exercises.map((ex, i) => {
@@ -1442,6 +2072,7 @@ function renderExerciseDetail(exName, exCue, groupLabel, subLabel) {
   const today = new Date().toISOString().slice(0, 10);
   const todaySets = log.filter(r => r.exercise === exName && r.date === today);
   const pastEntries = groupPastByDate(log.filter(r => r.exercise === exName && r.date !== today));
+  const recs = Coach.exerciseRec(exName, log);
 
   viewEl.innerHTML = `
     <div class="detail-head">
@@ -1460,6 +2091,8 @@ function renderExerciseDetail(exName, exCue, groupLabel, subLabel) {
         ${todaySets.length === 0 ? '<div class="empty">아직 기록된 세트가 없음</div>' : renderTodayTable(todaySets)}
       </div>
     </div>
+
+    ${recs.length ? `<div class="panel"><h3>기록 기반 추천</h3><div class="ana-block rec"><ul>${recs.map(t => `<li>${t}</li>`).join("")}</ul></div></div>` : ""}
 
     <div class="panel">
       <h3>지난 기록</h3>
@@ -1480,11 +2113,14 @@ function renderExerciseDetail(exName, exCue, groupLabel, subLabel) {
       return;
     }
     const log2 = loadLog();
+    const loc = locateExercise(exName); // 해부학적 위치를 항상 저장해 근육 밸런스 집계를 일관되게
     log2.push({
       id: Date.now() + Math.random().toString(36).slice(2, 7),
       date: today,
       group: groupLabel,
       subpart: subLabel,
+      groupKey: loc ? loc.groupKey : null,
+      subKey: loc ? loc.subKey : null,
       exercise: exName,
       weight: w,
       reps: r,
