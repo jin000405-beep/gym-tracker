@@ -111,6 +111,28 @@
   .ex-rec:active { transform: scale(0.99); }
   .badge.log { color: var(--accent); border-color: rgba(255,95,58,0.4); background: var(--accent-dim); font-weight: 600; }
 
+  /* ===== 운동 탭 홈 대시보드 ===== */
+  .home-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .home-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .home-date { font-size: 13.5px; color: var(--text-dim); font-weight: 600; padding-top: 2px; }
+  .home-routine { text-align: right; }
+  .home-routine-label { font-size: 11px; color: var(--text-dim); display: block; margin-bottom: 6px; }
+  .home-targets { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  .home-target { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(255,95,58,0.4); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .home-target:active { transform: scale(0.97); }
+  .home-routine-rest { font-size: 13px; color: var(--text-dim); }
+  .home-routine-empty { font-size: 13px; color: var(--text-dim); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .home-stats { display: flex; gap: 10px; margin-top: 16px; }
+  .home-stats > div { flex: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; text-align: center; }
+  .home-stats b { display: block; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .home-stats span { font-size: 11px; color: var(--text-dim); }
+  .home-resume { margin-top: 14px; }
+  .home-sub { font-size: 11.5px; color: var(--text-dim); }
+  .home-resume-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .resume-chip { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; }
+  .resume-chip:hover { border-color: rgba(255,95,58,0.5); color: var(--accent); }
+  .home-section-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); font-weight: 700; margin: 0 2px 10px; }
+
   /* ===== 루틴 코치 ===== */
   .h3-sub { text-transform: none; letter-spacing: 0; color: var(--text-dim); font-weight: 500; font-size: 11px; margin-left: 6px; }
 
@@ -1694,8 +1716,46 @@ function render() {
   }
 }
 
+function todayDateLabel() {
+  const d = new Date();
+  const wk = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()];
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${wk})`;
+}
+
+// 운동 탭 첫 화면 = 오늘의 홈 대시보드 + 부위 그리드
 function renderGroups() {
-  const html = Object.entries(DB).map(([key, g]) => {
+  const log = loadLog();
+  const today = new Date().toISOString().slice(0, 10);
+  const todayEntries = log.filter(r => r.date === today);
+  const setCount = todayEntries.length;
+  const volume = todayEntries.reduce((s, r) => s + r.weight * r.reps, 0);
+  const exToday = [...new Set(todayEntries.map(r => r.exercise))];
+
+  const routine = loadRoutine();
+  const KEY_BY_JS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  const day = routine.days[KEY_BY_JS[new Date().getDay()]];
+  const hasRoutine = DAYS.some(d => routine.days[d].targets && routine.days[d].targets.length);
+
+  let routineBlock;
+  if (!hasRoutine) {
+    routineBlock = `<div class="home-routine-empty">루틴 미설정 <button class="chip-btn" id="goRoutine">루틴 만들기</button></div>`;
+  } else if (day.rest || !day.targets.length) {
+    routineBlock = `<div class="home-routine"><span class="home-routine-label">오늘 루틴</span><div class="home-routine-rest">오늘은 휴식일 💤</div></div>`;
+  } else {
+    const chips = day.targets.map(tk => {
+      const t = SCHED_TARGETS.find(x => x.key === tk);
+      return t ? `<button class="home-target" data-tgroup="${t.group}">${t.name}</button>` : "";
+    }).join("");
+    routineBlock = `<div class="home-routine"><span class="home-routine-label">오늘 루틴</span><div class="home-targets">${chips}</div></div>`;
+  }
+
+  const resumeBlock = exToday.length ? `
+    <div class="home-resume">
+      <span class="home-sub">오늘 한 운동 · 터치해서 이어하기</span>
+      <div class="home-resume-chips">${exToday.slice(0, 8).map(n => `<button class="resume-chip" data-ex="${n}">${n}</button>`).join("")}</div>
+    </div>` : "";
+
+  const grid = Object.entries(DB).map(([key, g]) => {
     const subCount = Object.keys(g.subparts).length;
     return `<button class="tile" data-key="${key}">
       <span class="emoji">${g.emoji}</span>
@@ -1703,10 +1763,45 @@ function renderGroups() {
       <span class="sub">세부부위 ${subCount}개</span>
     </button>`;
   }).join("");
-  viewEl.innerHTML = `<div class="grid">${html}</div>`;
+
+  viewEl.innerHTML = `
+    <div class="home-card">
+      <div class="home-top">
+        <div class="home-date">${todayDateLabel()}</div>
+        ${routineBlock}
+      </div>
+      <div class="home-stats">
+        <div><b>${setCount}</b><span>세트</span></div>
+        <div><b>${exToday.length}</b><span>종목</span></div>
+        <div><b>${Math.round(volume).toLocaleString()}</b><span>볼륨(kg)</span></div>
+      </div>
+      ${resumeBlock}
+    </div>
+    <div class="home-section-label">부위별 운동</div>
+    <div class="grid">${grid}</div>
+  `;
+
   viewEl.querySelectorAll(".tile").forEach(el => {
-    el.onclick = () => { path = [el.dataset.key]; render(); };
+    el.onclick = () => { workoutView = "exercise"; path = [el.dataset.key]; render(); };
   });
+  viewEl.querySelectorAll("[data-tgroup]").forEach(el => {
+    el.onclick = () => { workoutView = "exercise"; path = [el.dataset.tgroup]; render(); };
+  });
+  viewEl.querySelectorAll(".resume-chip").forEach(el => {
+    el.onclick = () => {
+      const name = el.dataset.ex, loc = locateExercise(name);
+      if (loc) {
+        const idx = DB[loc.groupKey].subparts[loc.subKey].exercises.findIndex(e => e.name === name);
+        workoutView = "exercise"; path = [loc.groupKey, loc.subKey, idx]; render();
+      }
+    };
+  });
+  const gr = document.getElementById("goRoutine");
+  if (gr) gr.onclick = () => {
+    mode = "routine";
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === "routine"));
+    path = []; render();
+  };
 }
 
 function renderGroupHome() {
